@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giddys Educational Hub | CBT Prep Platform</title>
+    
+    <!-- PWA Parameters -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0d0b21">
+    
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom Style Modules -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- 📱 MAIN VIEW WRAPPER -->
+    <div class="phone-container">
+        
+        <!-- Toast System Notifications -->
+        <div id="toastContainer" class="toast-container"></div>
+
+        <!-- ================= PANEL 1: IMMERSIVE SPLASH ================= -->
+        <div id="splashPage" class="view-panel" style="display: flex;">
+            <div class="neon-wrapper">
+                <div class="neon-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+                <h1 class="neon-title">Giddys</h1>
+                <h1 class="neon-title">Edu Hub</h1>
+                <p class="neon-subtitle">ACADEMIC CBT PREPARATION</p>
+                <button class="neon-btn" onclick="showAuthPage()">Enter Lecture Hall</button>
+            </div>
+        </div>
+
+        <!-- ================= PANEL 2: IDENTITY AUTH ================= -->
+        <div id="authPage" class="view-panel">
+            <div class="auth-card">
+                <h3 style="margin-bottom: 20px; text-align: center; font-size: 1.3rem; color: var(--color-accent-blue);">Scholar Identity Profile</h3>
+                
+                <div class="input-group">
+                    <input type="text" id="username" placeholder="Choose a Username/Callsign" autocomplete="username">
+                </div>
+                <div class="input-group">
+                    <input type="email" id="email" placeholder="Scholar Email Address" autocomplete="email">
+                </div>
+                <div class="input-group">
+                    <input type="password" id="password" placeholder="Academic Access Password" autocomplete="current-password">
+                </div>
+
+                <!-- Password Strength evaluation indicator -->
+                <div class="password-strength-wrapper">
+                    <div class="strength-bar-bg">
+                        <div id="passStrengthBar" class="strength-bar-progress"></div>
+                    </div>
+                    <span id="passStrengthText" class="strength-text"></span>
+                </div>
+
+                <!-- Remember Me & Reset controls -->
+                <div class="remember-wrapper">
+                    <label>
+                        <input type="checkbox" id="rememberMe" checked> Remember Identity
+                    </label>
+                    <a href="#" class="forgot-link" onclick="forgotPassword(); return false;">Forgot Password?</a>
+                </div>
+
+                <button class="auth-btn-primary" onclick="signUpAccount()">
+                    <i class="fa-solid fa-user-plus"></i> Create Scholar Account
+                </button>
+                <button class="auth-btn-secondary" onclick="loginAccount()">
+                    <i class="fa-solid fa-right-to-bracket"></i> Scholar Log In
+                </button>
+                
+                <p id="authErr" style="color: var(--color-accent-pink); font-size: 0.82rem; text-align: center; margin-top: 14px; font-weight: 700;"></p>
+            </div>
+        </div>
+
+        <!-- ================= PANEL 3: ACADEMIC DASHBOARD ================= -->
+        <div id="appDashboard" class="view-panel">
+            <div class="app-navbar">
+                <div class="nav-branding">
+                    <i class="fa-solid fa-right-from-bracket" onclick="logoutSession()" title="Sign Out Profile"></i>
+                    <div class="nav-logo-text">
+                        <h2>GIDDYS EDU</h2>
+                        <span id="welcomeUserDisplay">LECTURE HALL</span>
+                    </div>
+                </div>
+                <div class="nav-actions">
+                    <button class="icon-btn" onclick="toggleTheme()" title="Switch Study Theme">
+                        <i id="themeToggleIcon" class="fa-solid fa-sun"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="dashboard-body">
+                <!-- Live Telemetry Network bar -->
+                <div class="live-telemetry-container">
+                    <div class="telemetry-node">
+                        <span>Active Scholars</span>
+                        <strong style="color: var(--color-accent-green);">1,402</strong>
+                    </div>
+                    <div class="telemetry-node">
+                        <span>Evals Run</span>
+                        <strong style="color: var(--color-accent-blue);">48.2k</strong>
+                    </div>
+                    <div id="networkIndicator" class="telemetry-node">
+                        <i class="fa-solid fa-wifi" style="color: var(--color-accent-green);"></i> SYNC ONLINE
+                    </div>
+                </div>
+
+                <!-- Scholar stats & streaks -->
+                <div class="gamification-panel">
+                    <div class="stat-item">
+                        <i class="fa-solid fa-medal" style="color: var(--color-accent-blue);"></i>
+                        <strong id="scholasticXp">0 XP</strong>
+                        <span>Academic XP</span>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fa-solid fa-fire" style="color: var(--color-accent-pink);"></i>
+                        <strong id="dailyStreakDisplay">1 Day</strong>
+                        <span>Study Streak</span>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fa-solid fa-coins" style="color: #ffd700;"></i>
+                        <strong id="intellectCoins">10</strong>
+                        <span>Brain Coins</span>
+                    </div>
+                </div>
+
+                <!-- Hub Cards Grid -->
+                <div class="quad-grid">
+                    <div class="hub-card color-practice" onclick="openSubjectPanel()">
+                        <div class="hub-card-icon"><i class="fa-solid fa-gauge-high"></i></div>
+                        <div class="hub-card-text">
+                            <h3>Practice CBT Modules</h3>
+                            <p>Launch customized mock evaluations with instant answer metrics</p>
+                        </div>
+                    </div>
+
+                    <div class="hub-card color-classroom" onclick="openClassroom()">
+                        <div class="hub-card-icon"><i class="fa-solid fa-chalkboard-user"></i></div>
+                        <div class="hub-card-text">
+                            <h3>Classroom Study Guides</h3>
+                            <p>Review comprehensive high-grade syllabus notes and manuals</p>
+                        </div>
+                    </div>
+
+                    <div class="hub-card color-notes" onclick="openDigitalNotes()">
+                        <div class="hub-card-icon"><i class="fa-solid fa-book-bookmark"></i></div>
+                        <div class="hub-card-text">
+                            <h3>My Bookmarks</h3>
+                            <p>Revise flagged test concepts, formulas, and chemistry equations</p>
+                        </div>
+                    </div>
+
+                    <div class="hub-card color-leaderboard" onclick="openLeaderboard()">
+                        <div class="hub-card-icon"><i class="fa-solid fa-ranking-star"></i></div>
+                        <div class="hub-card-text">
+                            <h3>Scholastic Rankings</h3>
+                            <p>Compare performance statistics on the live national board</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= PANEL 4: SUBJECT CBT SELECTION ================= -->
+        <div id="subjectRouter" class="view-panel">
+            <div class="app-navbar" style="border-bottom: none;">
+                <div class="nav-branding">
+                    <h2 style="font-size: 1.2rem; font-weight: 900;">Subject Evaluation Modules</h2>
+                </div>
+                <div class="nav-actions">
+                    <button class="icon-btn" onclick="returnToMenu()"><i class="fa-solid fa-circle-xmark" style="color: var(--color-accent-pink);"></i></button>
+                </div>
+            </div>
+
+            <!-- Subject Search Bar -->
+            <div class="search-wrapper">
+                <input type="text" id="subjectSearch" oninput="filterSubjects()" placeholder="Search Syllabus Subjects...">
+            </div>
+
+            <!-- Quiz Timer Config settings -->
+            <div class="customizer-box">
+                <h4>Configure Exam Duration Constraint</h4>
+                <div class="timer-options-row">
+                    <button class="timer-opt" data-seconds="60" onclick="setCustomTimer(60)">Speed (60s)</button>
+                    <button class="timer-opt active" data-seconds="120" onclick="setCustomTimer(120)">Standard (120s)</button>
+                    <button class="timer-opt" data-seconds="300" onclick="setCustomTimer(300)">Classic (300s)</button>
+                </div>
+            </div>
+
+            <div class="quad-grid">
+                <div class="hub-card color-practice" onclick="bootCbtExam('physics')">
+                    <div class="hub-card-icon"><i class="fa-solid fa-atom"></i></div>
+                    <div class="hub-card-text">
+                        <h3>Physics Evaluation</h3>
+                        <p>Mechanics, thermodynamic parameters, waves, energy fields, and nuclear equations.</p>
+                    </div>
+                </div>
+
+                <div class="hub-card color-classroom" onclick="bootCbtExam('chemistry')">
+                    <div class="hub-card-icon"><i class="fa-solid fa-flask-vial"></i></div>
+                    <div class="hub-card-text">
+                        <h3>Chemistry Evaluation</h3>
+                        <p>Syllabus organic formulations, gaseous laws, volumetric math, and reaction bonds.</p>
+                    </div>
+                </div>
+
+                <div class="hub-card color-notes" onclick="bootCbtExam('mathematics')">
+                    <div class="hub-card-icon"><i class="fa-solid fa-calculator"></i></div>
+                    <div class="hub-card-text">
+                        <h3>Mathematics Evaluation</h3>
+                        <p>Calculus slopes, geometric matrix models, statistical averages, and algebra rules.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= PANEL 5: ACTIVE CBT WORKSPACE ================= -->
+        <div id="activeQuizLayer" class="view-panel exam-window">
+            <div class="app-navbar" style="border-bottom: none; padding-bottom: 0;">
+                <div class="nav-branding">
+                    <h3 id="panelSubjectTitle" style="color: var(--color-accent-blue); font-size: 1.1rem; font-weight: 800;">SUBJECT CBT</h3>
+                </div>
+                <div class="nav-actions">
+                    <button class="icon-btn" onclick="returnToMenu()"><i class="fa-solid fa-circle-xmark" style="color: var(--color-accent-pink);"></i></button>
+                </div>
+            </div>
+
+            <!-- Exam Utilities Panel -->
+            <div class="exam-controls-bar">
+                <button class="exam-action-btn" id="flagQuestionBtn" onclick="toggleFlagQuestion()">
+                    <i class="fa-regular fa-flag"></i> Flag Question
+                </button>
+                <button class="exam-action-btn" onclick="readQuestionAloud()">
+                    <i class="fa-solid fa-volume-high"></i> TTS Audio
+                </button>
+                <button class="exam-action-btn" id="fullScreenExamBtn" onclick="toggleFullScreen()">
+                    <i class="fa-solid fa-expand"></i> Full Screen
+                </button>
+            </div>
+
+            <!-- Progress & Timer displays -->
+            <div class="progress-track">
+                <div id="quizIndicator" class="progress-indicator"></div>
+            </div>
+            
+            <div style="display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 12px;">
+                <div id="examTimer" style="color: #ffd700; font-weight: 800;">Syllabus Timer: 120s</div>
+                <button style="background: none; border: none; color: var(--color-accent-blue); cursor: pointer; font-size: 0.8rem; font-weight: 600;" onclick="bookmarkCurrentQuestion()">
+                    <i class="fa-regular fa-bookmark"></i> Save Concept
+                </button>
+            </div>
+
+            <!-- Question area -->
+            <div class="q-box">
+                <p id="targetQuestionText" style="white-space: pre-line;">Querying academic database...</p>
+            </div>
+            
+            <!-- Options wrapper -->
+            <div id="targetOptionsBox" class="opts-stack"></div>
+            
+            <!-- Instant review explanations -->
+            <div id="cbtEvaluationText" style="margin-bottom: 16px;"></div>
+
+            <!-- Action buttons -->
+            <button id="nextStepBtn" class="control-btn" onclick="forwardQuestionStep()">Confirm & Proceed →</button>
+
+            <!-- Quiz quick navigation jump grid -->
+            <div class="cbt-jump-grid-wrapper">
+                <div class="grid-label">Evaluation Navigation Grid</div>
+                <div id="progressReviewGrid" class="progress-review-grid"></div>
+            </div>
+
+            <!-- Keyboard shortcut guide -->
+            <div class="shortcut-panel-info">
+                <strong><i class="fa-solid fa-circle-info"></i> Keyboard Navigation Guides:</strong>
+                <ul>
+                    <li>Press [1] - [4] keys to choose corresponding answers.</li>
+                    <li>Press [F] key to Flag/Unflag current question.</li>
+                    <li>Press [Enter] key to proceed to next question.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ================= PANEL 6: STUDY CODES & NOTES ================= -->
+        <div id="notesPanel" class="view-panel">
+            <div class="app-navbar">
+                <div class="nav-branding">
+                    <h2 style="font-size: 1.2rem; font-weight: 900;">Study Manual & Notes</h2>
+                </div>
+                <div class="nav-actions">
+                    <button class="icon-btn" onclick="returnToMenu()"><i class="fa-solid fa-circle-xmark" style="color: var(--color-accent-pink);"></i></button>
+                </div>
+            </div>
+
+            <div class="notes-content">
+                <!-- Badges block -->
+                <div class="badges-container">
+                    <h3>Unlocked Scholar Honors</h3>
+                    <div id="unlockedBadgesList" class="badges-grid"></div>
+                </div>
+
+                <!-- Local bookmarks list -->
+                <div class="badges-container">
+                    <h3 style="color: var(--color-accent-blue);">Bookmarked Concepts Manual</h3>
+                    <div id="bookmarksListContainer" style="display: flex; flex-direction: column; gap: 10px;"></div>
+                </div>
+
+                <!-- Academic standard reference block -->
+                <h3 style="font-size: 0.85rem; margin-top: 20px; margin-bottom: 12px; text-transform: uppercase; color: var(--color-text-secondary);">Academic Formulas</h3>
+                
+                <div class="note-block">
+                    <span class="subject-tag">MATHEMATICS</span>
+                    <h4 style="color:var(--color-accent-blue); margin-top:8px; margin-bottom:8px;">Quadratic Formula Expansion</h4>
+                    <p style="color:var(--color-text-secondary); font-size: 0.88rem; line-height: 1.4;">
+                        For any quadratic equation \(ax^2 + bx + c = 0\), the values of the variable roots are derived as:
+                        <br>\[x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}\]
+                    </p>
+                </div>
+
+                <div class="note-block">
+                    <span class="subject-tag">PHYSICS</span>
+                    <h4 style="color:var(--color-accent-blue); margin-top:8px; margin-bottom:8px;">Ideal Gas Equation</h4>
+                    <p style="color:var(--color-text-secondary); font-size: 0.88rem; line-height: 1.4;">
+                        Expresses equation of state of a hypothetical ideal gas:
+                        <br>\[PV = nRT\]
+                        <br>Where \(P\) represents pressure, \(V\) volume, \(n\) moles, \(R\) gas constant, and \(T\) temperature.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= PANEL 7: LIVE NATIONAL LEADERBOARD ================= -->
+        <div id="leaderboardPanel" class="view-panel">
+            <div class="app-navbar">
+                <div class="nav-branding">
+                    <h2 style="font-size: 1.2rem; font-weight: 900;">Scholar Leaderboard</h2>
+                </div>
+                <div class="nav-actions">
+                    <button class="icon-btn" onclick="returnToMenu()"><i class="fa-solid fa-circle-xmark" style="color: var(--color-accent-pink);"></i></button>
+                </div>
+            </div>
+            <div id="cloudLeaderboardBox" class="notes-content"></div>
+        </div>
+
+    </div>
+
+    <!-- Firebase Compat SDK Nodes -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+
+    <!-- MathJax for rendering equations in notes -->
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <!-- Core Javascript Code -->
+    <script src="app.js"></script>
+
+    <!-- Service Worker registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js')
+                    .then(reg => console.log('[PWA] Service Worker registered in workspace scope:', reg.scope))
+                    .catch(err => console.error('[PWA] Service Worker registration failed:', err));
+            });
+        }
+    </script>
+</body>
+</html>
