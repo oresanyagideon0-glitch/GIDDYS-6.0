@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Giddys Educational Hub | CBT Prep Platform</title>
+    <title>Giddy's Prep | CBT Exam Practice</title>
     
     <!-- PWA Parameters -->
     <link rel="manifest" href="manifest.json">
@@ -27,26 +27,26 @@
         <div id="splashPage" class="view-panel" style="display: flex;">
             <div class="neon-wrapper">
                 <div class="neon-icon"><i class="fa-solid fa-graduation-cap"></i></div>
-                <h1 class="neon-title">Giddys</h1>
-                <h1 class="neon-title">Edu Hub</h1>
-                <p class="neon-subtitle">ACADEMIC CBT PREPARATION</p>
-                <button class="neon-btn" onclick="showAuthPage()">Enter Lecture Hall</button>
+                <h1 class="neon-title">Giddy's</h1>
+                <h1 class="neon-title">Prep</h1>
+                <p class="neon-subtitle">CBT EXAM PRACTICE & REVISION</p>
+                <button class="neon-btn" onclick="showAuthPage()">Get Started</button>
             </div>
         </div>
 
         <!-- ================= PANEL 2: IDENTITY AUTH ================= -->
         <div id="authPage" class="view-panel">
             <div class="auth-card">
-                <h3 style="margin-bottom: 20px; text-align: center; font-size: 1.3rem; color: var(--color-accent-blue);">Scholar Identity Profile</h3>
+                <h3 style="margin-bottom: 20px; text-align: center; font-size: 1.3rem; color: var(--color-accent-blue);">Sign In / Create Account</h3>
                 
                 <div class="input-group">
-                    <input type="text" id="username" placeholder="Choose a Username/Callsign" autocomplete="username">
+                    <input type="text" id="username" placeholder="Username" autocomplete="username">
                 </div>
                 <div class="input-group">
-                    <input type="email" id="email" placeholder="Scholar Email Address" autocomplete="email">
+                    <input type="email" id="email" placeholder="Email Address" autocomplete="email">
                 </div>
                 <div class="input-group">
-                    <input type="password" id="password" placeholder="Academic Access Password" autocomplete="current-password">
+                    <input type="password" id="password" placeholder="Password" autocomplete="current-password">
                 </div>
 
                 <!-- Password Strength evaluation indicator -->
@@ -60,16 +60,16 @@
                 <!-- Remember Me & Reset controls -->
                 <div class="remember-wrapper">
                     <label>
-                        <input type="checkbox" id="rememberMe" checked> Remember Identity
+                        <input type="checkbox" id="rememberMe" checked> Remember me
                     </label>
                     <a href="#" class="forgot-link" onclick="forgotPassword(); return false;">Forgot Password?</a>
                 </div>
 
                 <button class="auth-btn-primary" onclick="signUpAccount()">
-                    <i class="fa-solid fa-user-plus"></i> Create Scholar Account
+                    <i class="fa-solid fa-user-plus"></i> Create Account
                 </button>
                 <button class="auth-btn-secondary" onclick="loginAccount()">
-                    <i class="fa-solid fa-right-to-bracket"></i> Scholar Log In
+                    <i class="fa-solid fa-right-to-bracket"></i> Log In
                 </button>
                 
                 <p id="authErr" style="color: var(--color-accent-pink); font-size: 0.82rem; text-align: center; margin-top: 14px; font-weight: 700;"></p>
@@ -82,49 +82,34 @@
                 <div class="nav-branding">
                     <i class="fa-solid fa-right-from-bracket" onclick="logoutSession()" title="Sign Out Profile"></i>
                     <div class="nav-logo-text">
-                        <h2>GIDDYS EDU</h2>
-                        <span id="welcomeUserDisplay">LECTURE HALL</span>
+                        <h2>GIDDY'S PREP</h2>
+                        <span id="welcomeUserDisplay">STUDENT PORTAL</span>
                     </div>
                 </div>
                 <div class="nav-actions">
-                    <button class="icon-btn" onclick="toggleTheme()" title="Switch Study Theme">
+                    <button class="icon-btn" onclick="toggleTheme()" title="Switch Theme">
                         <i id="themeToggleIcon" class="fa-solid fa-sun"></i>
                     </button>
                 </div>
             </div>
 
             <div class="dashboard-body">
-                <!-- Live Telemetry Network bar -->
-                <div class="live-telemetry-container">
-                    <div class="telemetry-node">
-                        <span>Active Scholars</span>
-                        <strong style="color: var(--color-accent-green);">1,402</strong>
-                    </div>
-                    <div class="telemetry-node">
-                        <span>Evals Run</span>
-                        <strong style="color: var(--color-accent-blue);">48.2k</strong>
-                    </div>
-                    <div id="networkIndicator" class="telemetry-node">
-                        <i class="fa-solid fa-wifi" style="color: var(--color-accent-green);"></i> SYNC ONLINE
-                    </div>
-                </div>
-
-                <!-- Scholar stats & streaks -->
+                <!-- User stats & streaks -->
                 <div class="gamification-panel">
                     <div class="stat-item">
                         <i class="fa-solid fa-medal" style="color: var(--color-accent-blue);"></i>
                         <strong id="scholasticXp">0 XP</strong>
-                        <span>Academic XP</span>
+                        <span>Total XP</span>
                     </div>
                     <div class="stat-item">
                         <i class="fa-solid fa-fire" style="color: var(--color-accent-pink);"></i>
                         <strong id="dailyStreakDisplay">1 Day</strong>
-                        <span>Study Streak</span>
+                        <span>Daily Streak</span>
                     </div>
                     <div class="stat-item">
                         <i class="fa-solid fa-coins" style="color: #ffd700;"></i>
                         <strong id="intellectCoins">10</strong>
-                        <span>Brain Coins</span>
+                        <span>Coins</span>
                     </div>
                 </div>
 
@@ -133,32 +118,32 @@
                     <div class="hub-card color-practice" onclick="openSubjectPanel()">
                         <div class="hub-card-icon"><i class="fa-solid fa-gauge-high"></i></div>
                         <div class="hub-card-text">
-                            <h3>Practice CBT Modules</h3>
-                            <p>Launch customized mock evaluations with instant answer metrics</p>
+                            <h3>Practice Tests</h3>
+                            <p>Take timed mock exams with instant feedback and answers</p>
                         </div>
                     </div>
 
                     <div class="hub-card color-classroom" onclick="openClassroom()">
                         <div class="hub-card-icon"><i class="fa-solid fa-chalkboard-user"></i></div>
                         <div class="hub-card-text">
-                            <h3>Classroom Study Guides</h3>
-                            <p>Review comprehensive high-grade syllabus notes and manuals</p>
+                            <h3>Study Guides & Formulas</h3>
+                            <p>Review essential formulas, concepts, and study notes</p>
                         </div>
                     </div>
 
                     <div class="hub-card color-notes" onclick="openDigitalNotes()">
                         <div class="hub-card-icon"><i class="fa-solid fa-book-bookmark"></i></div>
                         <div class="hub-card-text">
-                            <h3>My Bookmarks</h3>
-                            <p>Revise flagged test concepts, formulas, and chemistry equations</p>
+                            <h3>Saved Bookmarks</h3>
+                            <p>Review your saved questions and study notes</p>
                         </div>
                     </div>
 
                     <div class="hub-card color-leaderboard" onclick="openLeaderboard()">
                         <div class="hub-card-icon"><i class="fa-solid fa-ranking-star"></i></div>
                         <div class="hub-card-text">
-                            <h3>Scholastic Rankings</h3>
-                            <p>Compare performance statistics on the live national board</p>
+                            <h3>Leaderboard</h3>
+                            <p>See top student scores on the leaderboard</p>
                         </div>
                     </div>
                 </div>
@@ -169,7 +154,7 @@
         <div id="subjectRouter" class="view-panel">
             <div class="app-navbar" style="border-bottom: none;">
                 <div class="nav-branding">
-                    <h2 style="font-size: 1.2rem; font-weight: 900;">Subject Evaluation Modules</h2>
+                    <h2 style="font-size: 1.2rem; font-weight: 900;">Select Subject</h2>
                 </div>
                 <div class="nav-actions">
                     <button class="icon-btn" onclick="returnToMenu()"><i class="fa-solid fa-circle-xmark" style="color: var(--color-accent-pink);"></i></button>
@@ -178,16 +163,16 @@
 
             <!-- Subject Search Bar -->
             <div class="search-wrapper">
-                <input type="text" id="subjectSearch" oninput="filterSubjects()" placeholder="Search Syllabus Subjects...">
+                <input type="text" id="subjectSearch" oninput="filterSubjects()" placeholder="Search subjects...">
             </div>
 
             <!-- Quiz Timer Config settings -->
             <div class="customizer-box">
-                <h4>Configure Exam Duration Constraint</h4>
+                <h4>Timer Duration</h4>
                 <div class="timer-options-row">
-                    <button class="timer-opt" data-seconds="60" onclick="setCustomTimer(60)">Speed (60s)</button>
-                    <button class="timer-opt active" data-seconds="120" onclick="setCustomTimer(120)">Standard (120s)</button>
-                    <button class="timer-opt" data-seconds="300" onclick="setCustomTimer(300)">Classic (300s)</button>
+                    <button class="timer-opt" data-seconds="60" onclick="setCustomTimer(60)">60s</button>
+                    <button class="timer-opt active" data-seconds="120" onclick="setCustomTimer(120)">120s</button>
+                    <button class="timer-opt" data-seconds="300" onclick="setCustomTimer(300)">300s</button>
                 </div>
             </div>
 
@@ -195,24 +180,24 @@
                 <div class="hub-card color-practice" onclick="bootCbtExam('physics')">
                     <div class="hub-card-icon"><i class="fa-solid fa-atom"></i></div>
                     <div class="hub-card-text">
-                        <h3>Physics Evaluation</h3>
-                        <p>Mechanics, thermodynamic parameters, waves, energy fields, and nuclear equations.</p>
+                        <h3>Physics</h3>
+                        <p>Mechanics, thermodynamics, waves, energy, and nuclear physics.</p>
                     </div>
                 </div>
 
                 <div class="hub-card color-classroom" onclick="bootCbtExam('chemistry')">
                     <div class="hub-card-icon"><i class="fa-solid fa-flask-vial"></i></div>
                     <div class="hub-card-text">
-                        <h3>Chemistry Evaluation</h3>
-                        <p>Syllabus organic formulations, gaseous laws, volumetric math, and reaction bonds.</p>
+                        <h3>Chemistry</h3>
+                        <p>Organic chemistry, gas laws, stoichiometry, and chemical bonding.</p>
                     </div>
                 </div>
 
                 <div class="hub-card color-notes" onclick="bootCbtExam('mathematics')">
                     <div class="hub-card-icon"><i class="fa-solid fa-calculator"></i></div>
                     <div class="hub-card-text">
-                        <h3>Mathematics Evaluation</h3>
-                        <p>Calculus slopes, geometric matrix models, statistical averages, and algebra rules.</p>
+                        <h3>Mathematics</h3>
+                        <p>Algebra, calculus, geometry, and statistics.</p>
                     </div>
                 </div>
             </div>
@@ -222,7 +207,7 @@
         <div id="activeQuizLayer" class="view-panel exam-window">
             <div class="app-navbar" style="border-bottom: none; padding-bottom: 0;">
                 <div class="nav-branding">
-                    <h3 id="panelSubjectTitle" style="color: var(--color-accent-blue); font-size: 1.1rem; font-weight: 800;">SUBJECT CBT</h3>
+                    <h3 id="panelSubjectTitle" style="color: var(--color-accent-blue); font-size: 1.1rem; font-weight: 800;">PRACTICE TEST</h3>
                 </div>
                 <div class="nav-actions">
                     <button class="icon-btn" onclick="returnToMenu()"><i class="fa-solid fa-circle-xmark" style="color: var(--color-accent-pink);"></i></button>
@@ -233,9 +218,6 @@
             <div class="exam-controls-bar">
                 <button class="exam-action-btn" id="flagQuestionBtn" onclick="toggleFlagQuestion()">
                     <i class="fa-regular fa-flag"></i> Flag Question
-                </button>
-                <button class="exam-action-btn" onclick="readQuestionAloud()">
-                    <i class="fa-solid fa-volume-high"></i> TTS Audio
                 </button>
                 <button class="exam-action-btn" id="fullScreenExamBtn" onclick="toggleFullScreen()">
                     <i class="fa-solid fa-expand"></i> Full Screen
@@ -248,15 +230,15 @@
             </div>
             
             <div style="display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 12px;">
-                <div id="examTimer" style="color: #ffd700; font-weight: 800;">Syllabus Timer: 120s</div>
+                <div id="examTimer" style="color: #ffd700; font-weight: 800;">Time Remaining: 120s</div>
                 <button style="background: none; border: none; color: var(--color-accent-blue); cursor: pointer; font-size: 0.8rem; font-weight: 600;" onclick="bookmarkCurrentQuestion()">
-                    <i class="fa-regular fa-bookmark"></i> Save Concept
+                    <i class="fa-regular fa-bookmark"></i> Bookmark Question
                 </button>
             </div>
 
             <!-- Question area -->
             <div class="q-box">
-                <p id="targetQuestionText" style="white-space: pre-line;">Querying academic database...</p>
+                <p id="targetQuestionText" style="white-space: pre-line;">Loading questions...</p>
             </div>
             
             <!-- Options wrapper -->
@@ -266,19 +248,19 @@
             <div id="cbtEvaluationText" style="margin-bottom: 16px;"></div>
 
             <!-- Action buttons -->
-            <button id="nextStepBtn" class="control-btn" onclick="forwardQuestionStep()">Confirm & Proceed →</button>
+            <button id="nextStepBtn" class="control-btn" onclick="forwardQuestionStep()">Next Question →</button>
 
             <!-- Quiz quick navigation jump grid -->
             <div class="cbt-jump-grid-wrapper">
-                <div class="grid-label">Evaluation Navigation Grid</div>
+                <div class="grid-label">Question Navigation</div>
                 <div id="progressReviewGrid" class="progress-review-grid"></div>
             </div>
 
             <!-- Keyboard shortcut guide -->
             <div class="shortcut-panel-info">
-                <strong><i class="fa-solid fa-circle-info"></i> Keyboard Navigation Guides:</strong>
+                <strong><i class="fa-solid fa-circle-info"></i> Keyboard Shortcuts:</strong>
                 <ul>
-                    <li>Press [1] - [4] keys to choose corresponding answers.</li>
+                    <li>Press [1] - [4] keys to select corresponding answers.</li>
                     <li>Press [F] key to Flag/Unflag current question.</li>
                     <li>Press [Enter] key to proceed to next question.</li>
                 </ul>
@@ -289,7 +271,7 @@
         <div id="notesPanel" class="view-panel">
             <div class="app-navbar">
                 <div class="nav-branding">
-                    <h2 style="font-size: 1.2rem; font-weight: 900;">Study Manual & Notes</h2>
+                    <h2 style="font-size: 1.2rem; font-weight: 900;">Study Notes & Bookmarks</h2>
                 </div>
                 <div class="nav-actions">
                     <button class="icon-btn" onclick="returnToMenu()"><i class="fa-solid fa-circle-xmark" style="color: var(--color-accent-pink);"></i></button>
@@ -299,18 +281,18 @@
             <div class="notes-content">
                 <!-- Badges block -->
                 <div class="badges-container">
-                    <h3>Unlocked Scholar Honors</h3>
+                    <h3>Unlocked Badges</h3>
                     <div id="unlockedBadgesList" class="badges-grid"></div>
                 </div>
 
                 <!-- Local bookmarks list -->
                 <div class="badges-container">
-                    <h3 style="color: var(--color-accent-blue);">Bookmarked Concepts Manual</h3>
+                    <h3 style="color: var(--color-accent-blue);">Bookmarked Questions</h3>
                     <div id="bookmarksListContainer" style="display: flex; flex-direction: column; gap: 10px;"></div>
                 </div>
 
                 <!-- Academic standard reference block -->
-                <h3 style="font-size: 0.85rem; margin-top: 20px; margin-bottom: 12px; text-transform: uppercase; color: var(--color-text-secondary);">Academic Formulas</h3>
+                <h3 style="font-size: 0.85rem; margin-top: 20px; margin-bottom: 12px; text-transform: uppercase; color: var(--color-text-secondary);">Key Formulas</h3>
                 
                 <div class="note-block">
                     <span class="subject-tag">MATHEMATICS</span>
@@ -337,7 +319,7 @@
         <div id="leaderboardPanel" class="view-panel">
             <div class="app-navbar">
                 <div class="nav-branding">
-                    <h2 style="font-size: 1.2rem; font-weight: 900;">Scholar Leaderboard</h2>
+                    <h2 style="font-size: 1.2rem; font-weight: 900;">Student Leaderboard</h2>
                 </div>
                 <div class="nav-actions">
                     <button class="icon-btn" onclick="returnToMenu()"><i class="fa-solid fa-circle-xmark" style="color: var(--color-accent-pink);"></i></button>
