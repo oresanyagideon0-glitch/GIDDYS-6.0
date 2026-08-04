@@ -25,8 +25,9 @@
         currentIndex: 0,
         score: 0,
         timer: null,
-        timeRemaining: 120,
-        customDuration: 120, // default
+        timeRemaining: 600,
+        customDuration: 600, // default 10 mins (600s)
+        customQuestionCount: 10, // default 10 questions
         selectedAnswers: {}, // key: index, value: selection
         flaggedQuestions: new Set(), // set of flagged question indices
         currentSubject: "",
@@ -337,6 +338,25 @@
     };
 
     // ================= AUTHENTICATION UX =================
+    window.switchAuthTab = (tab) => {
+        const loginForm = document.getElementById('loginForm');
+        const signupForm = document.getElementById('signupForm');
+        const loginBtn = document.getElementById('loginTabBtn');
+        const signupBtn = document.getElementById('signupTabBtn');
+
+        if (tab === 'login') {
+            if (loginForm) loginForm.style.display = 'block';
+            if (signupForm) signupForm.style.display = 'none';
+            if (loginBtn) loginBtn.classList.add('active');
+            if (signupBtn) signupBtn.classList.remove('active');
+        } else {
+            if (loginForm) loginForm.style.display = 'none';
+            if (signupForm) signupForm.style.display = 'block';
+            if (signupBtn) signupBtn.classList.add('active');
+            if (loginBtn) loginBtn.classList.remove('active');
+        }
+    };
+
     const evaluatePasswordStrength = (password) => {
         const indicator = document.getElementById('passStrengthBar');
         const text = document.getElementById('passStrengthText');
@@ -371,10 +391,10 @@
     };
 
     window.signUpAccount = () => {
-        const u = document.getElementById("username").value.trim();
-        const e = document.getElementById("email").value.trim();
-        const p = document.getElementById("password").value;
-        const btn = document.querySelector("#authPage .auth-btn-primary");
+        const u = document.getElementById("signupUsername").value.trim();
+        const e = document.getElementById("signupEmail").value.trim();
+        const p = document.getElementById("signupPassword").value;
+        const btn = document.querySelector("#signupForm .auth-btn-primary");
 
         if(!u || !e || !p) {
             showToast("Please fill in all fields.", "warning");
@@ -411,10 +431,10 @@
     };
 
     window.loginAccount = () => {
-        const e = document.getElementById("email").value.trim();
-        const p = document.getElementById("password").value;
+        const e = document.getElementById("loginEmail").value.trim();
+        const p = document.getElementById("loginPassword").value;
         const remember = document.getElementById("rememberMe")?.checked;
-        const btn = document.querySelector("#authPage .auth-btn-secondary");
+        const btn = document.querySelector("#loginForm .auth-btn-primary");
 
         if(!e || !p) {
             showToast("Please enter email and password.", "warning");
@@ -442,14 +462,14 @@
             })
             .finally(() => {
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Log In';
+                btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Sign In';
             });
     };
 
     window.forgotPassword = () => {
-        const e = document.getElementById("email").value.trim();
+        const e = document.getElementById("loginEmail") ? document.getElementById("loginEmail").value.trim() : "";
         if(!e) {
-            showToast("Please input your email address above to receive reset instructions.", "warning");
+            showToast("Please input your email address in the Sign In form to receive reset instructions.", "warning");
             return;
         }
         
@@ -498,7 +518,7 @@
         });
     };
 
-    // ================= TIMER SETTING CUSTOMIZER =================
+    // ================= TIMER & QUESTION COUNT CUSTOMIZERS =================
     window.setCustomTimer = (seconds) => {
         state.customDuration = seconds;
         document.querySelectorAll('.timer-opt').forEach(btn => {
@@ -506,7 +526,18 @@
         });
         const targetBtn = document.querySelector(`.timer-opt[data-seconds="${seconds}"]`);
         if (targetBtn) targetBtn.classList.add('active');
-        showToast(`Timer set to ${seconds}s.`, 'success');
+        const mins = Math.round(seconds / 60);
+        showToast(`Timer set to ${mins} minutes.`, 'success');
+    };
+
+    window.setCustomQuestionCount = (count) => {
+        state.customQuestionCount = count;
+        document.querySelectorAll('.qcount-opt').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        const targetBtn = document.querySelector(`.qcount-opt[data-count="${count}"]`);
+        if (targetBtn) targetBtn.classList.add('active');
+        showToast(`Practice test set to ${count} questions.`, 'success');
     };
 
     // ================= CBT QUIZ ENGINE =================
@@ -564,6 +595,12 @@
         });
     };
 
+    const formatTime = (totalSeconds) => {
+        const mins = Math.floor(totalSeconds / 60);
+        const secs = totalSeconds % 60;
+        return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    };
+
     const initializeQuizSequence = (pool) => {
         const validPool = Array.isArray(pool) ? pool.map(prepareQuestion).filter(isValidQuestion) : [];
         if (validPool.length === 0) {
@@ -575,7 +612,7 @@
 
         // Clone array before shuffling to fix Question Randomization Bug
         const clonedPool = cloneAndShuffle(validPool);
-        state.quizSequence = clonedPool.slice(0, 10);
+        state.quizSequence = clonedPool.slice(0, state.customQuestionCount);
 
         document.getElementById("nextStepBtn").disabled = false;
         renderExamQuestionRow(); 
@@ -609,7 +646,7 @@
             
             // Re-apply styles if user previously answered this question (for reviewing answers)
             const previousSelection = state.selectedAnswers[state.currentIndex];
-            if (previousSelection) {
+            if (previousSelection && previousSelection !== 'skipped') {
                 btn.disabled = true;
                 const correctValue = getAnswer(currentQuestion);
                 if (opt === correctValue) btn.classList.add("correct");
@@ -629,7 +666,7 @@
         };
 
         // Show explanation if already answered
-        if (state.selectedAnswers[state.currentIndex] !== undefined) {
+        if (state.selectedAnswers[state.currentIndex] !== undefined && state.selectedAnswers[state.currentIndex] !== 'skipped') {
             const selection = state.selectedAnswers[state.currentIndex];
             const correctValue = getAnswer(currentQuestion);
             showEvaluationFeedback(selection, correctValue);
@@ -672,12 +709,6 @@
 
         showEvaluationFeedback(selection, correctValue);
         updateProgressGridActive();
-
-        // Auto scroll to review section on small screens
-        setTimeout(() => {
-            const layer = document.getElementById("activeQuizLayer");
-            layer.scrollTo({ top: layer.scrollHeight, behavior: 'smooth' });
-        }, 50);
     };
 
     const showEvaluationFeedback = (selection, correctValue) => {
@@ -687,14 +718,14 @@
         if (selection === correctValue) {
             document.getElementById("cbtEvaluationText").innerHTML = `
                 <span style='color: #39ff14; font-weight:700;'>✓ Correct!</span>
-                <p style="margin-top: 8px; color: #a5b4fc; font-size: 0.9rem; font-weight: normal;">${escapeHtml(explanation)}</p>
+                <p style="margin-top: 8px; color: var(--color-text-secondary); font-size: 0.9rem; font-weight: normal;">${escapeHtml(explanation)}</p>
             `;
         } else {
             document.getElementById("cbtEvaluationText").innerHTML = `
                 <span style='color: #ff416c; font-weight:700;'>✗ Incorrect.</span>
-                <p style="margin-top: 8px; color: #a5b4fc; font-size: 0.9rem; font-weight: normal;">
+                <p style="margin-top: 8px; color: var(--color-text-secondary); font-size: 0.9rem; font-weight: normal;">
                     The correct answer is: <strong>${escapeHtml(correctValue)}</strong>.
-                    <br><span style="color: #94a3b8; font-size: 0.85rem;">Explanation: ${escapeHtml(explanation)}</span>
+                    <br><span style="color: var(--color-text-muted); font-size: 0.85rem;">Explanation: ${escapeHtml(explanation)}</span>
                 </p>
             `;
         }
@@ -702,12 +733,26 @@
 
     window.forwardQuestionStep = () => {
         if(state.selectedAnswers[state.currentIndex] === undefined) { 
-            showToast("Please select an answer first.", "warning"); 
+            showToast("Please select an answer or skip.", "warning"); 
             return; 
         }
 
         state.currentIndex++;
         if(state.currentIndex >= state.quizSequence.length) {
+            completeCbtExam();
+        } else {
+            renderExamQuestionRow();
+            document.getElementById("activeQuizLayer").scrollTop = 0;
+        }
+    };
+
+    window.skipQuestionStep = () => {
+        if (state.selectedAnswers[state.currentIndex] === undefined) {
+            state.selectedAnswers[state.currentIndex] = 'skipped';
+        }
+        showToast("Question skipped.", "info");
+        state.currentIndex++;
+        if (state.currentIndex >= state.quizSequence.length) {
             completeCbtExam();
         } else {
             renderExamQuestionRow();
@@ -735,7 +780,9 @@
 
         grid.innerHTML = state.quizSequence.map((_, idx) => {
             let statusClass = 'unanswered';
-            if (state.selectedAnswers[idx] !== undefined) statusClass = 'answered';
+            if (state.selectedAnswers[idx] === 'skipped') statusClass = 'skipped';
+            else if (state.selectedAnswers[idx] !== undefined) statusClass = 'answered';
+            
             if (state.flaggedQuestions.has(idx)) statusClass = 'flagged';
 
             return `
@@ -764,10 +811,10 @@
         if (state.timer) clearInterval(state.timer);
         
         const el = document.getElementById("examTimer");
-        el.innerText = "Time Remaining: " + state.timeRemaining + "s";
+        el.innerText = "Time Remaining: " + formatTime(state.timeRemaining);
         state.timer = setInterval(() => {
             state.timeRemaining--;
-            el.innerText = "Time Remaining: " + state.timeRemaining + "s";
+            el.innerText = "Time Remaining: " + formatTime(state.timeRemaining);
             
             if(state.timeRemaining <= 0) { 
                 clearInterval(state.timer);
@@ -1035,6 +1082,11 @@
             window.toggleFlagQuestion();
         }
 
+        // Skip Question: Key 's' or 'S'
+        if (e.key === 's' || e.key === 'S') {
+            window.skipQuestionStep();
+        }
+
         // Next Question: Enter Key
         if (e.key === 'Enter') {
             const nextBtn = document.getElementById('nextStepBtn');
@@ -1058,7 +1110,7 @@
         updateOnlineStatus();
 
         // Password strength live evaluator listener
-        const passInput = document.getElementById('password');
+        const passInput = document.getElementById('signupPassword');
         if (passInput) {
             passInput.addEventListener('input', (e) => evaluatePasswordStrength(e.target.value));
         }

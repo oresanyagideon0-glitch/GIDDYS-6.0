@@ -37,40 +37,57 @@
         <!-- ================= PANEL 2: IDENTITY AUTH ================= -->
         <div id="authPage" class="view-panel">
             <div class="auth-card">
-                <h3 style="margin-bottom: 20px; text-align: center; font-size: 1.3rem; color: var(--color-accent-blue);">Sign In / Create Account</h3>
+                <!-- Auth Tab Switcher -->
+                <div class="auth-tabs">
+                    <button class="auth-tab active" id="loginTabBtn" onclick="switchAuthTab('login')">Sign In</button>
+                    <button class="auth-tab" id="signupTabBtn" onclick="switchAuthTab('signup')">Create Account</button>
+                </div>
                 
-                <div class="input-group">
-                    <input type="text" id="username" placeholder="Username" autocomplete="username">
-                </div>
-                <div class="input-group">
-                    <input type="email" id="email" placeholder="Email Address" autocomplete="email">
-                </div>
-                <div class="input-group">
-                    <input type="password" id="password" placeholder="Password" autocomplete="current-password">
-                </div>
-
-                <!-- Password Strength evaluation indicator -->
-                <div class="password-strength-wrapper">
-                    <div class="strength-bar-bg">
-                        <div id="passStrengthBar" class="strength-bar-progress"></div>
+                <!-- SIGN IN FORM -->
+                <div id="loginForm">
+                    <div class="input-group">
+                        <input type="email" id="loginEmail" placeholder="Email Address" autocomplete="email">
                     </div>
-                    <span id="passStrengthText" class="strength-text"></span>
+                    <div class="input-group">
+                        <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password">
+                    </div>
+
+                    <div class="remember-wrapper">
+                        <label>
+                            <input type="checkbox" id="rememberMe" checked> Remember me
+                        </label>
+                        <a href="#" class="forgot-link" onclick="forgotPassword(); return false;">Forgot Password?</a>
+                    </div>
+
+                    <button class="auth-btn-primary" onclick="loginAccount()">
+                        <i class="fa-solid fa-right-to-bracket"></i> Sign In
+                    </button>
                 </div>
 
-                <!-- Remember Me & Reset controls -->
-                <div class="remember-wrapper">
-                    <label>
-                        <input type="checkbox" id="rememberMe" checked> Remember me
-                    </label>
-                    <a href="#" class="forgot-link" onclick="forgotPassword(); return false;">Forgot Password?</a>
-                </div>
+                <!-- CREATE ACCOUNT FORM -->
+                <div id="signupForm" style="display: none;">
+                    <div class="input-group">
+                        <input type="text" id="signupUsername" placeholder="Username" autocomplete="username">
+                    </div>
+                    <div class="input-group">
+                        <input type="email" id="signupEmail" placeholder="Email Address" autocomplete="email">
+                    </div>
+                    <div class="input-group">
+                        <input type="password" id="signupPassword" placeholder="Password" autocomplete="new-password">
+                    </div>
 
-                <button class="auth-btn-primary" onclick="signUpAccount()">
-                    <i class="fa-solid fa-user-plus"></i> Create Account
-                </button>
-                <button class="auth-btn-secondary" onclick="loginAccount()">
-                    <i class="fa-solid fa-right-to-bracket"></i> Log In
-                </button>
+                    <!-- Password Strength evaluation indicator -->
+                    <div class="password-strength-wrapper">
+                        <div class="strength-bar-bg">
+                            <div id="passStrengthBar" class="strength-bar-progress"></div>
+                        </div>
+                        <span id="passStrengthText" class="strength-text"></span>
+                    </div>
+
+                    <button class="auth-btn-primary" onclick="signUpAccount()">
+                        <i class="fa-solid fa-user-plus"></i> Create Account
+                    </button>
+                </div>
                 
                 <p id="authErr" style="color: var(--color-accent-pink); font-size: 0.82rem; text-align: center; margin-top: 14px; font-weight: 700;"></p>
             </div>
@@ -170,9 +187,19 @@
             <div class="customizer-box">
                 <h4>Timer Duration</h4>
                 <div class="timer-options-row">
-                    <button class="timer-opt" data-seconds="60" onclick="setCustomTimer(60)">60s</button>
-                    <button class="timer-opt active" data-seconds="120" onclick="setCustomTimer(120)">120s</button>
-                    <button class="timer-opt" data-seconds="300" onclick="setCustomTimer(300)">300s</button>
+                    <button class="timer-opt active" data-seconds="600" onclick="setCustomTimer(600)">10 Mins</button>
+                    <button class="timer-opt" data-seconds="1200" onclick="setCustomTimer(1200)">20 Mins</button>
+                    <button class="timer-opt" data-seconds="2400" onclick="setCustomTimer(2400)">40 Mins</button>
+                </div>
+            </div>
+
+            <!-- Number of Questions Config settings -->
+            <div class="customizer-box">
+                <h4>Number of Questions</h4>
+                <div class="timer-options-row">
+                    <button class="qcount-opt active" data-count="10" onclick="setCustomQuestionCount(10)">10 Qs</button>
+                    <button class="qcount-opt" data-count="20" onclick="setCustomQuestionCount(20)">20 Qs</button>
+                    <button class="qcount-opt" data-count="40" onclick="setCustomQuestionCount(40)">40 Qs</button>
                 </div>
             </div>
 
@@ -230,7 +257,7 @@
             </div>
             
             <div style="display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 12px;">
-                <div id="examTimer" style="color: #ffd700; font-weight: 800;">Time Remaining: 120s</div>
+                <div id="examTimer" style="color: #ffd700; font-weight: 800;">Time Remaining: 10:00</div>
                 <button style="background: none; border: none; color: var(--color-accent-blue); cursor: pointer; font-size: 0.8rem; font-weight: 600;" onclick="bookmarkCurrentQuestion()">
                     <i class="fa-regular fa-bookmark"></i> Bookmark Question
                 </button>
@@ -248,7 +275,10 @@
             <div id="cbtEvaluationText" style="margin-bottom: 16px;"></div>
 
             <!-- Action buttons -->
-            <button id="nextStepBtn" class="control-btn" onclick="forwardQuestionStep()">Next Question →</button>
+            <div style="display: flex; gap: 10px; margin-bottom: 16px;">
+                <button id="skipStepBtn" class="control-btn-secondary" onclick="skipQuestionStep()">Skip Question</button>
+                <button id="nextStepBtn" class="control-btn" onclick="forwardQuestionStep()" style="flex: 1;">Next Question →</button>
+            </div>
 
             <!-- Quiz quick navigation jump grid -->
             <div class="cbt-jump-grid-wrapper">
@@ -262,6 +292,7 @@
                 <ul>
                     <li>Press [1] - [4] keys to select corresponding answers.</li>
                     <li>Press [F] key to Flag/Unflag current question.</li>
+                    <li>Press [S] key to Skip current question.</li>
                     <li>Press [Enter] key to proceed to next question.</li>
                 </ul>
             </div>
