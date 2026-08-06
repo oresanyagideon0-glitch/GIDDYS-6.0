@@ -568,7 +568,7 @@
         document.getElementById("targetOptionsBox").innerHTML = skeletons;
 
         const BIN_ID = "6a412399f5f4af5e293d32e1"; 
-        
+
         // This bin must be configured for public read access. Never place a JSONBin master key in this app.
         fetchWithTimeout(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`)
         .then(response => {
@@ -577,10 +577,15 @@
         })
         .then(cloudData => {
             const fullDatabase = cloudData.record || {};
-            const loadedPool = Array.isArray(fullDatabase[subject]) ? fullDatabase[subject] : [];
+            let loadedPool = Array.isArray(fullDatabase[subject]) ? fullDatabase[subject] : [];
+            // If cloud provides fewer questions than requested, supplement with offline data
+            if (loadedPool.length < state.customQuestionCount) {
+                const offlinePool = offlineDatabase[subject] || [];
+                loadedPool = loadedPool.concat(offlinePool).slice(0, state.customQuestionCount);
+            }
             if (loadedPool.length === 0) {
                 showToast("Loaded local practice questions.", "warning");
-                initializeQuizSequence(offlineDatabase[subject] || []);
+                initializeQuizSequence([]);
                 return;
             }
             initializeQuizSequence(loadedPool);
@@ -588,11 +593,11 @@
         .catch(err => {
             console.warn("JSONBin network access fallback activated. Details:", err.message);
             showToast("Offline: Loaded local practice questions.", "warning");
-            
             // Fallback to local offline questions
             const loadedPool = offlineDatabase[subject] || [];
             initializeQuizSequence(loadedPool);
         });
+        
     };
 
     const formatTime = (totalSeconds) => {
@@ -709,6 +714,12 @@
 
         showEvaluationFeedback(selection, correctValue);
         updateProgressGridActive();
+
+        // Smooth scroll to the Next Question button after feedback
+        const nextBtn = document.getElementById('nextStepBtn');
+        if (nextBtn) {
+            nextBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
     };
 
     const showEvaluationFeedback = (selection, correctValue) => {
