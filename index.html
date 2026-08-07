@@ -2,17 +2,11 @@
 <html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Giddy's Prep | CBT Exam Practice</title>
-    
-    <!-- PWA Parameters -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0c0a1c">
+    <title>Giddys Educational Hub | CBT Prep Platform</title>
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#0d0b21">
-    
-    <!-- Fonts & Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <!-- Custom Style Modules -->
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -33,6 +27,7 @@
                 <button class="neon-btn" onclick="showAuthPage()">Get Started</button>
             </div>
         </div>
+    </div>
 
         <!-- ================= PANEL 2: IDENTITY AUTH ================= -->
         <div id="authPage" class="view-panel">
@@ -155,6 +150,8 @@
                             <p>Review your saved questions and study notes</p>
                         </div>
                     </div>
+                </div>
+            </div>
 
                     <div class="hub-card color-leaderboard" onclick="openLeaderboard()">
                         <div class="hub-card-icon"><i class="fa-solid fa-ranking-star"></i></div>
@@ -166,6 +163,7 @@
                 </div>
             </div>
         </div>
+    </div>
 
         <!-- ================= PANEL 4: SUBJECT CBT SELECTION ================= -->
         <div id="subjectRouter" class="view-panel">
@@ -177,13 +175,14 @@
                     <button class="icon-btn" onclick="returnToMenu()"><i class="fa-solid fa-circle-xmark" style="color: var(--color-accent-pink);"></i></button>
                 </div>
             </div>
+        </div>
 
-            <!-- Subject Search Bar -->
+        <div class="dashboard-body">
             <div class="search-wrapper">
                 <input type="text" id="subjectSearch" oninput="filterSubjects()" placeholder="Search subjects...">
             </div>
 
-            <!-- Quiz Timer Config settings -->
+            <!-- CUSTOMIZER: Question Count + Timer -->
             <div class="customizer-box">
                 <h4>Timer Duration</h4>
                 <div class="timer-options-row">
@@ -229,6 +228,7 @@
                 </div>
             </div>
         </div>
+    </div>
 
         <!-- ================= PANEL 5: ACTIVE CBT WORKSPACE ================= -->
         <div id="activeQuizLayer" class="view-panel exam-window">
@@ -240,10 +240,16 @@
                     <button class="icon-btn" onclick="returnToMenu()"><i class="fa-solid fa-circle-xmark" style="color: var(--color-accent-pink);"></i></button>
                 </div>
             </div>
+            <div class="nav-actions">
+                <button class="icon-btn" id="fullScreenExamBtn" onclick="window.toggleFullScreen()">
+                    <i class="fa-solid fa-expand"></i>
+                </button>
+            </div>
+        </div>
 
-            <!-- Exam Utilities Panel -->
+        <div class="dashboard-body" style="padding-bottom:100px;">
             <div class="exam-controls-bar">
-                <button class="exam-action-btn" id="flagQuestionBtn" onclick="toggleFlagQuestion()">
+                <button id="flagQuestionBtn" class="exam-action-btn" onclick="window.toggleFlagQuestion()">
                     <i class="fa-regular fa-flag"></i> Flag Question
                 </button>
                 <button class="exam-action-btn" id="fullScreenExamBtn" onclick="toggleFullScreen()">
@@ -251,7 +257,6 @@
                 </button>
             </div>
 
-            <!-- Progress & Timer displays -->
             <div class="progress-track">
                 <div id="quizIndicator" class="progress-indicator"></div>
             </div>
@@ -270,9 +275,6 @@
             
             <!-- Options wrapper -->
             <div id="targetOptionsBox" class="opts-stack"></div>
-            
-            <!-- Instant review explanations -->
-            <div id="cbtEvaluationText" style="margin-bottom: 16px;"></div>
 
             <!-- Action buttons -->
             <div style="display: flex; gap: 10px; margin-bottom: 16px;">
@@ -286,7 +288,6 @@
                 <div id="progressReviewGrid" class="progress-review-grid"></div>
             </div>
 
-            <!-- Keyboard shortcut guide -->
             <div class="shortcut-panel-info">
                 <strong><i class="fa-solid fa-circle-info"></i> Keyboard Shortcuts:</strong>
                 <ul>
@@ -296,7 +297,6 @@
                     <li>Press [Enter] key to proceed to next question.</li>
                 </ul>
             </div>
-        </div>
 
         <!-- ================= PANEL 6: STUDY CODES & NOTES ================= -->
         <div id="notesPanel" class="view-panel">
@@ -308,6 +308,8 @@
                     <button class="icon-btn" onclick="returnToMenu()"><i class="fa-solid fa-circle-xmark" style="color: var(--color-accent-pink);"></i></button>
                 </div>
             </div>
+        </div>
+    </div>
 
             <div class="notes-content">
                 <!-- Badges block -->
@@ -327,24 +329,31 @@
                 
                 <div class="note-block">
                     <span class="subject-tag">MATHEMATICS</span>
-                    <h4 style="color:var(--color-accent-blue); margin-top:8px; margin-bottom:8px;">Quadratic Formula Expansion</h4>
-                    <p style="color:var(--color-text-secondary); font-size: 0.88rem; line-height: 1.4;">
-                        For any quadratic equation \(ax^2 + bx + c = 0\), the values of the variable roots are derived as:
-                        <br>\[x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}\]
+                    <h4 style="color:#a5b4fc; margin-top:8px;">Quadratic Formula Expansion</h4>
+                    <p style="color:#94a3b8; font-size:0.85rem; margin-top:6px;">
+                        For any quadratic equation <em>ax² + bx + c = 0</em>, the values of the variable roots are derived as:
+                    </p>
+                    <p style="color:#00f2fe; font-size:0.9rem; margin-top:8px; font-family:monospace;">
+                        x = (-b ± √(b² - 4ac)) / 2a
                     </p>
                 </div>
 
                 <div class="note-block">
                     <span class="subject-tag">PHYSICS</span>
-                    <h4 style="color:var(--color-accent-blue); margin-top:8px; margin-bottom:8px;">Ideal Gas Equation</h4>
-                    <p style="color:var(--color-text-secondary); font-size: 0.88rem; line-height: 1.4;">
+                    <h4 style="color:#a5b4fc; margin-top:8px;">Ideal Gas Equation</h4>
+                    <p style="color:#94a3b8; font-size:0.85rem; margin-top:6px;">
                         Expresses equation of state of a hypothetical ideal gas:
-                        <br>\[PV = nRT\]
-                        <br>Where \(P\) represents pressure, \(V\) volume, \(n\) moles, \(R\) gas constant, and \(T\) temperature.
+                    </p>
+                    <p style="color:#00f2fe; font-size:0.9rem; margin-top:8px; font-family:monospace;">
+                        PV = nRT
+                    </p>
+                    <p style="color:#64748b; font-size:0.75rem; margin-top:4px;">
+                        Where P represents pressure, V volume, n moles, R gas constant, and T temperature.
                     </p>
                 </div>
             </div>
         </div>
+    </div>
 
         <!-- ================= PANEL 7: LIVE NATIONAL LEADERBOARD ================= -->
         <div id="leaderboardPanel" class="view-panel">
@@ -356,31 +365,22 @@
                     <button class="icon-btn" onclick="returnToMenu()"><i class="fa-solid fa-circle-xmark" style="color: var(--color-accent-pink);"></i></button>
                 </div>
             </div>
-            <div id="cloudLeaderboardBox" class="notes-content"></div>
         </div>
-
+        <div class="dashboard-body">
+            <div id="cloudLeaderboardBox"></div>
+        </div>
     </div>
 
-    <!-- Firebase Compat SDK Nodes -->
-    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+    <!-- ================= TOAST CONTAINER ================= -->
+    <div id="toastContainer" class="toast-container"></div>
 
-    <!-- MathJax for rendering equations in notes -->
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</div>
 
-    <!-- Core Javascript Code -->
-    <script src="app.js"></script>
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 
-    <!-- Service Worker registration -->
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./service-worker.js')
-                    .then(reg => console.log('[PWA] Service Worker registered in workspace scope:', reg.scope))
-                    .catch(err => console.error('[PWA] Service Worker registration failed:', err));
-            });
-        }
-    </script>
+<script src="app.js"></script>
 </body>
 </html>

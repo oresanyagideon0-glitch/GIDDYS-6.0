@@ -21,7 +21,7 @@
 
     // Application state (scoped privately to mitigate DevTools cheating)
     const state = {
-        quizSequence: [], // Questions currently active (answers obfuscated in base64)
+        quizSequence: [],
         currentIndex: 0,
         score: 0,
         timer: null,
@@ -149,10 +149,8 @@
         `;
         container.appendChild(toast);
 
-        // Slide-in animation triggered next frame
         setTimeout(() => toast.classList.add('show'), 10);
 
-        // Auto remove
         setTimeout(() => {
             toast.classList.remove('show');
             setTimeout(() => toast.remove(), 300);
@@ -177,7 +175,6 @@
         '"': '&quot;'
     })[character]);
 
-    // Base64 helpers to discourage DevTools inspect cheating
     const base64Decode = (str) => {
         try {
             return atob(str);
@@ -186,14 +183,11 @@
         }
     };
 
-    // Answer comparison helper that works with both plain text and base64
     const getAnswer = (question) => {
         const raw = question.answer;
-        // If the answer matches one of the options directly, it's plain text
         if (question.options && question.options.includes(raw)) {
             return raw;
         }
-        // Otherwise try base64 decode
         return base64Decode(raw);
     };
 
@@ -205,8 +199,8 @@
     };
 
     const cleanQuestionText = (value) => String(value ?? '')
-        .replaceAll('Â²', '²')
-        .replaceAll('Â°C', '°C');
+        .replaceAll('â€™', '\'')
+        .replaceAll('â„ƒ', '°C');
 
     const prepareQuestion = (question) => ({
         ...question,
@@ -249,7 +243,6 @@
         if (savedXp) state.xp = parseInt(savedXp);
         if (savedCoins) state.coins = parseInt(savedCoins);
 
-        // Calculate daily streak
         if (savedLastActive) {
             const today = new Date().toDateString();
             const lastActive = new Date(savedLastActive).toDateString();
@@ -328,19 +321,16 @@
 
     // ================= VIEW ROUTER & SKELETONS =================
     const showPanel = (panelId) => {
-        // Hide all panels
         document.querySelectorAll('.view-panel').forEach(panel => {
             panel.style.display = 'none';
         });
 
-        // Show targets
         const target = document.getElementById(panelId);
         if (target) {
             target.style.display = panelId === 'splashPage' || panelId === 'authPage' ? 'flex' : 'block';
         }
     };
 
-    // Global exports for navigation
     window.showAuthPage = () => showPanel('authPage');
     window.openSubjectPanel = () => {
         showPanel('subjectRouter');
@@ -429,6 +419,24 @@
         }
     };
 
+    // FIXED: Better error mapping for auth
+    const getAuthErrorMessage = (error) => {
+        const code = error.code || '';
+        const message = error.message || '';
+        
+        if (code === 'auth/network-request-failed') return 'Network error. Check your connection and try again.';
+        if (code === 'auth/invalid-email') return 'Invalid email format. Please enter a valid email address.';
+        if (code === 'auth/user-disabled') return 'This account has been disabled. Contact support.';
+        if (code === 'auth/user-not-found') return 'No account found with this email. Please sign up first.';
+        if (code === 'auth/wrong-password') return 'Incorrect password. Please try again or reset your password.';
+        if (code === 'auth/email-already-in-use') return 'An account already exists with this email. Please log in instead.';
+        if (code === 'auth/weak-password') return 'Password is too weak. Use at least 6 characters with letters and numbers.';
+        if (code === 'auth/invalid-credential') return 'Invalid login credentials. Please check your email and password.';
+        if (code === 'auth/too-many-requests') return 'Too many failed attempts. Please try again later.';
+        if (code === 'auth/operation-not-allowed') return 'Email sign-in is not enabled for this project. Enable it in Firebase Console > Authentication > Sign-in method.';
+        return message;
+    };
+
     window.signUpAccount = () => {
         const u = document.getElementById("signupUsername").value.trim();
         const e = document.getElementById("signupEmail").value.trim();
@@ -440,7 +448,6 @@
             return;
         }
 
-        // Set Loading state
         btn.disabled = true;
         btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Creating account...`;
 
@@ -454,14 +461,14 @@
                     showToast("Account registered successfully!", "success");
                     addRewards(50, 5); // Initial XP / Coins signup reward
                     
-                    // Email verification
                     userCredential.user.sendEmailVerification()
                         .then(() => showToast("Verification email sent.", "info"));
                 });
             })
             .catch(err => { 
-                document.getElementById("authErr").innerText = err.message;
-                showToast(err.message, "error");
+                const friendlyError = getAuthErrorMessage(err);
+                document.getElementById("authErr").innerText = friendlyError;
+                showToast(friendlyError, "error");
             })
             .finally(() => {
                 btn.disabled = false;
@@ -483,7 +490,7 @@
         btn.disabled = true;
         btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Logging in...`;
 
-        // Set persistence level
+        // FIXED: Set persistence BEFORE any auth operation, handle errors gracefully
         const persistence = remember ? firebase.auth.Auth.Persistence.LOCAL : firebase.auth.Auth.Persistence.SESSION;
 
         auth.setPersistence(persistence)
@@ -496,8 +503,9 @@
                 showToast(`Welcome back, ${state.username}!`, "success");
             })
             .catch(err => { 
-                document.getElementById("authErr").innerText = err.message;
-                showToast(err.message, "error");
+                const friendlyError = getAuthErrorMessage(err);
+                document.getElementById("authErr").innerText = friendlyError;
+                showToast(friendlyError, "error");
             })
             .finally(() => {
                 btn.disabled = false;
@@ -517,7 +525,7 @@
                 showToast("Password reset link sent to your registered email.", "success");
             })
             .catch(err => {
-                showToast(err.message, "error");
+                showToast(getAuthErrorMessage(err), "error");
             });
     };
 
@@ -579,6 +587,17 @@
         showToast(`Practice test set to ${count} questions.`, 'success');
     };
 
+    // NEW: Question count selector
+    window.setQuestionCount = (count) => {
+        state.questionCount = count;
+        document.querySelectorAll('.question-count-opt').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        const targetBtn = document.querySelector(`.question-count-opt[data-count="${count}"]`);
+        if (targetBtn) targetBtn.classList.add('active');
+        showToast(`Question count set to ${count}.`, 'success');
+    };
+
     // ================= CBT QUIZ ENGINE =================
     window.bootCbtExam = (subject) => {
         showPanel('activeQuizLayer');
@@ -586,6 +605,7 @@
         document.getElementById("targetQuestionText").innerText = "Loading questions...";
         document.getElementById("targetOptionsBox").innerHTML = "";
         document.getElementById("nextStepBtn").disabled = true;
+        document.getElementById("skipBtn").disabled = true; // NEW
         document.getElementById("cbtEvaluationText").innerHTML = "";
 
         // Reset Quiz State
@@ -651,6 +671,7 @@
             document.getElementById("targetQuestionText").innerText = "No questions found for this subject.";
             document.getElementById("targetOptionsBox").innerHTML = "";
             document.getElementById("nextStepBtn").disabled = true;
+            document.getElementById("skipBtn").disabled = true; // NEW
             return;
         }
 
@@ -659,6 +680,7 @@
         state.quizSequence = clonedPool.slice(0, state.customQuestionCount);
 
         document.getElementById("nextStepBtn").disabled = false;
+        document.getElementById("skipBtn").disabled = false; // NEW
         renderExamQuestionRow(); 
         triggerTimerLoop();
         renderProgressGrid();
@@ -782,6 +804,8 @@
     };
 
     window.forwardQuestionStep = () => {
+        // MODIFIED: Allow moving forward even if not answered (but not auto-completing)
+        // If current question not answered, just show toast and return (original behavior preserved)
         if(state.selectedAnswers[state.currentIndex] === undefined) { 
             showToast("Please select an answer or skip.", "warning"); 
             return; 
@@ -852,6 +876,14 @@
     };
 
     window.jumpToQuestion = (idx) => {
+        // MODIFIED: Prevent jumping to unanswered future questions (sequential enforcement)
+        // Allow jumping back, or to current, but not forward beyond answered+1
+        const maxAllowed = Object.keys(state.selectedAnswers).length;
+        if (idx > maxAllowed) {
+            showToast("Answer the current question first before jumping ahead.", "warning");
+            return;
+        }
+        
         state.currentIndex = idx;
         renderExamQuestionRow();
         document.getElementById("activeQuizLayer").scrollTop = 0;
@@ -882,6 +914,7 @@
         }
 
         document.getElementById("nextStepBtn").disabled = true;
+        document.getElementById("skipBtn").disabled = true; // NEW
         document.getElementById("quizIndicator").style.width = "100%";
         document.getElementById("targetQuestionText").innerText = "Test complete! Saving results...";
         document.getElementById("targetOptionsBox").innerHTML = "";
@@ -1003,7 +1036,6 @@
     };
 
     // ================= LEADERBOARD =================
-    // Fix: percentage DESC, score DESC, time ASC with tiebreakers handled gracefully
     function syncLeaderboardCloud() {
         const box = document.getElementById("cloudLeaderboardBox");
         
@@ -1142,6 +1174,14 @@
             const nextBtn = document.getElementById('nextStepBtn');
             if (nextBtn && !nextBtn.disabled) {
                 nextBtn.click();
+            }
+        }
+        
+        // NEW: Skip Question: Key 's' or 'S'
+        if (e.key === 's' || e.key === 'S') {
+            const skipBtn = document.getElementById('skipBtn');
+            if (skipBtn && !skipBtn.disabled) {
+                skipBtn.click();
             }
         }
     });
