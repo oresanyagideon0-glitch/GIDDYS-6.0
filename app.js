@@ -25,11 +25,11 @@
         currentIndex: 0,
         score: 0,
         timer: null,
-        timeRemaining: 120,
-        customDuration: 120,
-        questionCount: 10, // NEW: configurable question count
-        selectedAnswers: {},
-        flaggedQuestions: new Set(),
+        timeRemaining: 600,
+        customDuration: 600, // default 10 mins (600s)
+        customQuestionCount: 10, // default 10 questions
+        selectedAnswers: {}, // key: index, value: selection
+        flaggedQuestions: new Set(), // set of flagged question indices
         currentSubject: "",
         username: "",
         xp: 0,
@@ -39,11 +39,11 @@
         onlineStatus: navigator.onLine
     };
 
-    // Offline Fallback Question Database (Branded with Educational terms)
+    // Offline Fallback Question Database
     const offlineDatabase = {
         physics: [
             {
-                q: "A scholar measures a force of 15 N accelerating a textbook of mass 3 kg. What is the acceleration of the textbook?",
+                q: "A student measures a force of 15 N accelerating a textbook of mass 3 kg. What is the acceleration of the textbook?",
                 options: ["5 m/s²", "45 m/s²", "0.2 m/s²", "12 m/s²"],
                 answer: "5 m/s²",
                 explanation: "Using Newton's Second Law: a = F/m = 15/3 = 5 m/s²."
@@ -59,11 +59,24 @@
                 options: ["331 m/s", "343 m/s", "1500 m/s", "300,000 km/s"],
                 answer: "331 m/s",
                 explanation: "Sound travels at approximately 331 m/s in dry air at 0°C."
+            },
+            // Additional physics questions
+            {
+                q: "What is the formula for kinetic energy?",
+                options: ["0.5 * m * v^2", "m * v", "m * g * h", "p * v"],
+                answer: "0.5 * m * v^2",
+                explanation: "Kinetic energy is defined as ½ mv²."
+            },
+            {
+                q: "Which law states that the total current entering a junction equals the total current leaving?",
+                options: ["Ohm's Law", "Kirchhoff's Current Law", "Faraday's Law", "Newton's Third Law"],
+                answer: "Kirchhoff's Current Law",
+                explanation: "KCL describes conservation of charge at a node."
             }
         ],
         chemistry: [
             {
-                q: "In an academic experiment, a student balances: C3H8 + 5 O2 -> 3 CO2 + 4 H2O. What type of chemical reaction is this?",
+                q: "In a chemistry experiment, a student balances: C3H8 + 5 O2 -> 3 CO2 + 4 H2O. What type of chemical reaction is this?",
                 options: ["Combustion", "Decomposition", "Synthesis", "Single Replacement"],
                 answer: "Combustion",
                 explanation: "Propane reacting with oxygen to yield carbon dioxide and water is a combustion reaction."
@@ -73,11 +86,24 @@
                 options: ["Carbon", "Oxygen", "Nitrogen", "Boron"],
                 answer: "Carbon",
                 explanation: "Carbon is the sixth element in the periodic table with 6 protons."
+            },
+            // Additional chemistry questions
+            {
+                q: "What is the pH of a neutral solution at 25°C?",
+                options: ["0", "7", "14", "1"],
+                answer: "7",
+                explanation: "Neutral water has a pH of 7 at 25°C."
+            },
+            {
+                q: "Which gas is most commonly used as a refrigerant in modern AC systems?",
+                options: ["Freon-12", "R-410A", "CO2", "Ammonia"],
+                answer: "R-410A",
+                explanation: "R-410A is a common replacement for older chlorofluorocarbon refrigerants."
             }
         ],
         mathematics: [
             {
-                q: "Evaluate the derivative of the quadratic formula f(x) = 3x² + 5x - 9 at x = 2.",
+                q: "Evaluate the derivative of f(x) = 3x² + 5x - 9 at x = 2.",
                 options: ["17", "11", "6", "12"],
                 answer: "17",
                 explanation: "f'(x) = 6x + 5. Evaluating at x = 2 gives 6(2) + 5 = 17."
@@ -87,6 +113,19 @@
                 options: ["720 degrees", "540 degrees", "360 degrees", "180 degrees"],
                 answer: "720 degrees",
                 explanation: "Sum of angles = (n - 2) * 180 = (6 - 2) * 180 = 720 degrees."
+            },
+            // Additional math questions
+            {
+                q: "What is the integral of 2x dx?",
+                options: ["x^2 + C", "2x + C", "x^2/2 + C", "2x^2 + C"],
+                answer: "x^2 + C",
+                explanation: "∫2x dx = x^2 + C."
+            },
+            {
+                q: "If a triangle has sides 3, 4, 5, what is its area?",
+                options: ["6", "7", "12", "24"],
+                answer: "6",
+                explanation: "It is a right triangle: (3*4)/2 = 6."
             }
         ]
     };
@@ -214,7 +253,7 @@
 
                 if (diffDays === 1) {
                     state.streak = parseInt(savedStreak || 1) + 1;
-                    showToast(`Congratulations! Daily study streak increased to ${state.streak} days!`, 'success');
+                    showToast(`Great job! Daily study streak increased to ${state.streak} days!`, 'success');
                 } else if (diffDays > 1) {
                     state.streak = 1;
                 }
@@ -240,10 +279,10 @@
 
     const checkBadges = () => {
         const badges = [];
-        if (state.xp >= 100) badges.push({ id: 'bronze', name: 'Apprentice Scholar', icon: 'fa-graduation-cap', color: '#cd7f32' });
+        if (state.xp >= 100) badges.push({ id: 'bronze', name: 'Apprentice', icon: 'fa-graduation-cap', color: '#cd7f32' });
         if (state.xp >= 500) badges.push({ id: 'silver', name: 'Master Mind', icon: 'fa-book-open-reader', color: '#c0c0c0' });
-        if (state.xp >= 1000) badges.push({ id: 'gold', name: 'Grand Academician', icon: 'fa-award', color: '#ffd700' });
-        if (state.streak >= 3) badges.push({ id: 'streak', name: 'Relentless Scholar', icon: 'fa-fire', color: '#ff416c' });
+        if (state.xp >= 1000) badges.push({ id: 'gold', name: 'Scholar', icon: 'fa-award', color: '#ffd700' });
+        if (state.streak >= 3) badges.push({ id: 'streak', name: 'Streak Master', icon: 'fa-fire', color: '#ff416c' });
 
         state.unlockedBadges = badges;
         localStorage.setItem('giddys_badges', JSON.stringify(badges));
@@ -324,10 +363,29 @@
         if (icon) {
             icon.className = newTheme === 'light' ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
         }
-        showToast(`Theme switched to ${newTheme === 'light' ? 'Light Room' : 'Dark Studio'}`, 'success');
+        showToast(`Theme switched to ${newTheme === 'light' ? 'Light Mode' : 'Dark Mode'}`, 'success');
     };
 
     // ================= AUTHENTICATION UX =================
+    window.switchAuthTab = (tab) => {
+        const loginForm = document.getElementById('loginForm');
+        const signupForm = document.getElementById('signupForm');
+        const loginBtn = document.getElementById('loginTabBtn');
+        const signupBtn = document.getElementById('signupTabBtn');
+
+        if (tab === 'login') {
+            if (loginForm) loginForm.style.display = 'block';
+            if (signupForm) signupForm.style.display = 'none';
+            if (loginBtn) loginBtn.classList.add('active');
+            if (signupBtn) signupBtn.classList.remove('active');
+        } else {
+            if (loginForm) loginForm.style.display = 'none';
+            if (signupForm) signupForm.style.display = 'block';
+            if (signupBtn) signupBtn.classList.add('active');
+            if (loginBtn) loginBtn.classList.remove('active');
+        }
+    };
+
     const evaluatePasswordStrength = (password) => {
         const indicator = document.getElementById('passStrengthBar');
         const text = document.getElementById('passStrengthText');
@@ -356,7 +414,7 @@
         } else {
             indicator.style.width = '100%';
             indicator.classList.add('strong');
-            text.innerText = 'Strong Academic Grade Password';
+            text.innerText = 'Strong Password';
             text.style.color = '#39ff14';
         }
     };
@@ -380,18 +438,18 @@
     };
 
     window.signUpAccount = () => {
-        const u = document.getElementById("username").value.trim();
-        const e = document.getElementById("email").value.trim();
-        const p = document.getElementById("password").value;
-        const btn = document.querySelector("#authPage .auth-btn-primary");
+        const u = document.getElementById("signupUsername").value.trim();
+        const e = document.getElementById("signupEmail").value.trim();
+        const p = document.getElementById("signupPassword").value;
+        const btn = document.querySelector("#signupForm .auth-btn-primary");
 
         if(!u || !e || !p) {
-            showToast("Please input credentials in all fields.", "warning");
+            showToast("Please fill in all fields.", "warning");
             return;
         }
 
         btn.disabled = true;
-        btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Verifying Credentials...`;
+        btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Creating account...`;
 
         auth.createUserWithEmailAndPassword(e, p)
             .then((userCredential) => { 
@@ -400,11 +458,11 @@
                 }).then(() => {
                     state.username = u;
                     document.getElementById("welcomeUserDisplay").innerText = u.toUpperCase();
-                    showToast("Scholar profile registered successfully!", "success");
-                    addRewards(50, 5);
+                    showToast("Account registered successfully!", "success");
+                    addRewards(50, 5); // Initial XP / Coins signup reward
                     
                     userCredential.user.sendEmailVerification()
-                        .then(() => showToast("Academic verification email sent.", "info"));
+                        .then(() => showToast("Verification email sent.", "info"));
                 });
             })
             .catch(err => { 
@@ -414,15 +472,15 @@
             })
             .finally(() => {
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fa-solid fa-user-plus"></i> Create Scholar Account';
+                btn.innerHTML = '<i class="fa-solid fa-user-plus"></i> Create Account';
             });
     };
 
     window.loginAccount = () => {
-        const e = document.getElementById("email").value.trim();
-        const p = document.getElementById("password").value;
+        const e = document.getElementById("loginEmail").value.trim();
+        const p = document.getElementById("loginPassword").value;
         const remember = document.getElementById("rememberMe")?.checked;
-        const btn = document.querySelector("#authPage .auth-btn-secondary");
+        const btn = document.querySelector("#loginForm .auth-btn-primary");
 
         if(!e || !p) {
             showToast("Please enter email and password.", "warning");
@@ -430,7 +488,7 @@
         }
 
         btn.disabled = true;
-        btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Authenticating...`;
+        btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Logging in...`;
 
         // FIXED: Set persistence BEFORE any auth operation, handle errors gracefully
         const persistence = remember ? firebase.auth.Auth.Persistence.LOCAL : firebase.auth.Auth.Persistence.SESSION;
@@ -442,7 +500,7 @@
             .then((userCredential) => {
                 state.username = userCredential.user.displayName || e.split('@')[0];
                 document.getElementById("welcomeUserDisplay").innerText = state.username.toUpperCase();
-                showToast(`Welcome back, Scholar ${state.username}!`, "success");
+                showToast(`Welcome back, ${state.username}!`, "success");
             })
             .catch(err => { 
                 const friendlyError = getAuthErrorMessage(err);
@@ -451,14 +509,14 @@
             })
             .finally(() => {
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Scholar Log In';
+                btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Sign In';
             });
     };
 
     window.forgotPassword = () => {
-        const e = document.getElementById("email").value.trim();
+        const e = document.getElementById("loginEmail") ? document.getElementById("loginEmail").value.trim() : "";
         if(!e) {
-            showToast("Please input your email address above to receive reset instructions.", "warning");
+            showToast("Please input your email address in the Sign In form to receive reset instructions.", "warning");
             return;
         }
         
@@ -472,9 +530,9 @@
     };
 
     window.logoutSession = () => {
-        if(confirm("Are you sure you want to sign out from Giddys Hub?")) {
+        if(confirm("Are you sure you want to sign out?")) {
             auth.signOut().then(() => {
-                showToast("Scholar signed out.", "info");
+                showToast("Signed out.", "info");
             });
         }
     };
@@ -488,7 +546,7 @@
             loadGamificationStats();
         } else {
             state.username = "";
-            document.getElementById("welcomeUserDisplay").innerText = "EDUCATIONAL HUB";
+            document.getElementById("welcomeUserDisplay").innerText = "STUDENT PORTAL";
             showPanel('splashPage');
         }
     });
@@ -507,7 +565,7 @@
         });
     };
 
-    // ================= TIMER & QUESTION COUNT CUSTOMIZER =================
+    // ================= TIMER & QUESTION COUNT CUSTOMIZERS =================
     window.setCustomTimer = (seconds) => {
         state.customDuration = seconds;
         document.querySelectorAll('.timer-opt').forEach(btn => {
@@ -515,7 +573,18 @@
         });
         const targetBtn = document.querySelector(`.timer-opt[data-seconds="${seconds}"]`);
         if (targetBtn) targetBtn.classList.add('active');
-        showToast(`CBT Duration configured to ${seconds}s.`, 'success');
+        const mins = Math.round(seconds / 60);
+        showToast(`Timer set to ${mins} minutes.`, 'success');
+    };
+
+    window.setCustomQuestionCount = (count) => {
+        state.customQuestionCount = count;
+        document.querySelectorAll('.qcount-opt').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        const targetBtn = document.querySelector(`.qcount-opt[data-count="${count}"]`);
+        if (targetBtn) targetBtn.classList.add('active');
+        showToast(`Practice test set to ${count} questions.`, 'success');
     };
 
     // NEW: Question count selector
@@ -532,8 +601,8 @@
     // ================= CBT QUIZ ENGINE =================
     window.bootCbtExam = (subject) => {
         showPanel('activeQuizLayer');
-        document.getElementById("panelSubjectTitle").innerText = `${subject.toUpperCase()} COGNITIVE EVALUATION`;
-        document.getElementById("targetQuestionText").innerText = "Querying academic database...";
+        document.getElementById("panelSubjectTitle").innerText = `${subject.toUpperCase()} PRACTICE TEST`;
+        document.getElementById("targetQuestionText").innerText = "Loading questions...";
         document.getElementById("targetOptionsBox").innerHTML = "";
         document.getElementById("nextStepBtn").disabled = true;
         document.getElementById("skipBtn").disabled = true; // NEW
@@ -557,36 +626,49 @@
         const skeletons = Array(4).fill(0).map(() => `<div class="skeleton" style="height: 52px; border-radius: 16px; margin-bottom: 14px;"></div>`).join('');
         document.getElementById("targetOptionsBox").innerHTML = skeletons;
 
-        const BIN_ID = "6a412399f5f4af5e293d32e1"; 
-        
+        const BIN_ID = "6a5231e2da38895dfe4f1fd1"; 
+
+        // This bin must be configured for public read access. Never place a JSONBin master key in this app.
         fetchWithTimeout(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`)
         .then(response => {
-            if (!response.ok) throw new Error("Private handshake blocked - Using local dataset");
+            if (!response.ok) throw new Error("Cloud question bank unavailable - Using local dataset");
             return response.json();
         })
         .then(cloudData => {
             const fullDatabase = cloudData.record || {};
-            const loadedPool = Array.isArray(fullDatabase[subject]) ? fullDatabase[subject] : [];
+            let loadedPool = Array.isArray(fullDatabase[subject]) ? fullDatabase[subject] : [];
+            // If cloud provides fewer questions than requested, supplement with offline data
+            if (loadedPool.length < state.customQuestionCount) {
+                const offlinePool = offlineDatabase[subject] || [];
+                loadedPool = loadedPool.concat(offlinePool).slice(0, state.customQuestionCount);
+            }
             if (loadedPool.length === 0) {
-                showToast("No cloud questions found for this subject. Loaded local practice modules.", "warning");
-                initializeQuizSequence(offlineDatabase[subject] || []);
+                showToast("Loaded local practice questions.", "warning");
+                initializeQuizSequence([]);
                 return;
             }
             initializeQuizSequence(loadedPool);
         })
         .catch(err => {
             console.warn("JSONBin network access fallback activated. Details:", err.message);
-            showToast("Educational network offline. Loaded local practice modules.", "warning");
-            
+            showToast("Offline: Loaded local practice questions.", "warning");
+            // Fallback to local offline questions
             const loadedPool = offlineDatabase[subject] || [];
             initializeQuizSequence(loadedPool);
         });
+        
+    };
+
+    const formatTime = (totalSeconds) => {
+        const mins = Math.floor(totalSeconds / 60);
+        const secs = totalSeconds % 60;
+        return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
     };
 
     const initializeQuizSequence = (pool) => {
         const validPool = Array.isArray(pool) ? pool.map(prepareQuestion).filter(isValidQuestion) : [];
         if (validPool.length === 0) {
-            document.getElementById("targetQuestionText").innerText = "No syllabus items found for this evaluation module.";
+            document.getElementById("targetQuestionText").innerText = "No questions found for this subject.";
             document.getElementById("targetOptionsBox").innerHTML = "";
             document.getElementById("nextStepBtn").disabled = true;
             document.getElementById("skipBtn").disabled = true; // NEW
@@ -595,9 +677,7 @@
 
         // Clone array before shuffling to fix Question Randomization Bug
         const clonedPool = cloneAndShuffle(validPool);
-        // MODIFIED: Use state.questionCount instead of hardcoded 10
-        const count = Math.min(state.questionCount, clonedPool.length);
-        state.quizSequence = clonedPool.slice(0, count);
+        state.quizSequence = clonedPool.slice(0, state.customQuestionCount);
 
         document.getElementById("nextStepBtn").disabled = false;
         document.getElementById("skipBtn").disabled = false; // NEW
@@ -632,7 +712,7 @@
             
             // Re-apply styles if user previously answered this question (for reviewing answers)
             const previousSelection = state.selectedAnswers[state.currentIndex];
-            if (previousSelection) {
+            if (previousSelection && previousSelection !== 'skipped') {
                 btn.disabled = true;
                 const correctValue = getAnswer(currentQuestion);
                 if (opt === correctValue) btn.classList.add("correct");
@@ -652,7 +732,7 @@
         };
 
         // Show explanation if already answered
-        if (state.selectedAnswers[state.currentIndex] !== undefined) {
+        if (state.selectedAnswers[state.currentIndex] !== undefined && state.selectedAnswers[state.currentIndex] !== 'skipped') {
             const selection = state.selectedAnswers[state.currentIndex];
             const correctValue = getAnswer(currentQuestion);
             showEvaluationFeedback(selection, correctValue);
@@ -696,28 +776,28 @@
         showEvaluationFeedback(selection, correctValue);
         updateProgressGridActive();
 
-        // Auto scroll to review section on small screens
-        setTimeout(() => {
-            const layer = document.getElementById("activeQuizLayer");
-            layer.scrollTo({ top: layer.scrollHeight, behavior: 'smooth' });
-        }, 50);
+        // Smooth scroll to the Next Question button after feedback
+        const nextBtn = document.getElementById('nextStepBtn');
+        if (nextBtn) {
+            nextBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
     };
 
     const showEvaluationFeedback = (selection, correctValue) => {
         const currentQuestion = state.quizSequence[state.currentIndex];
-        const explanation = currentQuestion.explanation || "Evaluation metrics verified.";
+        const explanation = currentQuestion.explanation || "No explanation provided.";
         
         if (selection === correctValue) {
             document.getElementById("cbtEvaluationText").innerHTML = `
-                <span style='color: #39ff14; font-weight:700;'>✅ Correct Scholastic Answer!</span>
-                <p style="margin-top: 8px; color: #a5b4fc; font-size: 0.9rem; font-weight: normal;">${escapeHtml(explanation)}</p>
+                <span style='color: #39ff14; font-weight:700;'>✓ Correct!</span>
+                <p style="margin-top: 8px; color: var(--color-text-secondary); font-size: 0.9rem; font-weight: normal;">${escapeHtml(explanation)}</p>
             `;
         } else {
             document.getElementById("cbtEvaluationText").innerHTML = `
-                <span style='color: #ff416c; font-weight:700;'>❌ Incorrect Deduction.</span>
-                <p style="margin-top: 8px; color: #a5b4fc; font-size: 0.9rem; font-weight: normal;">
-                    The correct academic standard is: <strong>${escapeHtml(correctValue)}</strong>.
-                    <br><span style="color: #94a3b8; font-size: 0.85rem;">Explanation: ${escapeHtml(explanation)}</span>
+                <span style='color: #ff416c; font-weight:700;'>✗ Incorrect.</span>
+                <p style="margin-top: 8px; color: var(--color-text-secondary); font-size: 0.9rem; font-weight: normal;">
+                    The correct answer is: <strong>${escapeHtml(correctValue)}</strong>.
+                    <br><span style="color: var(--color-text-muted); font-size: 0.85rem;">Explanation: ${escapeHtml(explanation)}</span>
                 </p>
             `;
         }
@@ -727,7 +807,7 @@
         // MODIFIED: Allow moving forward even if not answered (but not auto-completing)
         // If current question not answered, just show toast and return (original behavior preserved)
         if(state.selectedAnswers[state.currentIndex] === undefined) { 
-            showToast("Please evaluate the syllabus option first.", "warning"); 
+            showToast("Please select an answer or skip.", "warning"); 
             return; 
         }
 
@@ -740,28 +820,18 @@
         }
     };
 
-    // NEW: Skip question function
-    window.skipQuestion = () => {
-        if (state.selectedAnswers[state.currentIndex] !== undefined) {
-            showToast("You already answered this question.", "warning");
-            return;
+    window.skipQuestionStep = () => {
+        if (state.selectedAnswers[state.currentIndex] === undefined) {
+            state.selectedAnswers[state.currentIndex] = 'skipped';
         }
-        
-        // Mark as skipped (null means skipped)
-        state.selectedAnswers[state.currentIndex] = null;
         showToast("Question skipped.", "info");
-        
-        // Show correct answer for educational value
-        const currentQuestion = state.quizSequence[state.currentIndex];
-        const correctValue = getAnswer(currentQuestion);
-        
-        document.querySelectorAll(".opt-row").forEach(el => {
-            if(el.getAttribute('data-option') === correctValue) el.classList.add("correct");
-            el.disabled = true;
-        });
-        
-        showEvaluationFeedback(null, correctValue);
-        updateProgressGridActive();
+        state.currentIndex++;
+        if (state.currentIndex >= state.quizSequence.length) {
+            completeCbtExam();
+        } else {
+            renderExamQuestionRow();
+            document.getElementById("activeQuizLayer").scrollTop = 0;
+        }
     };
 
     // Flag Question for Review
@@ -771,7 +841,7 @@
             showToast("Question unflagged.", "info");
         } else {
             state.flaggedQuestions.add(state.currentIndex);
-            showToast("Question flagged for revision.", "warning");
+            showToast("Question flagged.", "warning");
         }
         renderExamQuestionRow();
         renderProgressGrid();
@@ -784,7 +854,9 @@
 
         grid.innerHTML = state.quizSequence.map((_, idx) => {
             let statusClass = 'unanswered';
-            if (state.selectedAnswers[idx] !== undefined) statusClass = 'answered';
+            if (state.selectedAnswers[idx] === 'skipped') statusClass = 'skipped';
+            else if (state.selectedAnswers[idx] !== undefined) statusClass = 'answered';
+            
             if (state.flaggedQuestions.has(idx)) statusClass = 'flagged';
 
             return `
@@ -821,15 +893,15 @@
         if (state.timer) clearInterval(state.timer);
         
         const el = document.getElementById("examTimer");
-        el.innerText = "Syllabus Timer: " + state.timeRemaining + "s";
+        el.innerText = "Time Remaining: " + formatTime(state.timeRemaining);
         state.timer = setInterval(() => {
             state.timeRemaining--;
-            el.innerText = "Syllabus Timer: " + state.timeRemaining + "s";
+            el.innerText = "Time Remaining: " + formatTime(state.timeRemaining);
             
             if(state.timeRemaining <= 0) { 
                 clearInterval(state.timer);
                 state.timer = null;
-                showToast("Syllabus evaluation timeframe elapsed!", "error");
+                showToast("Time is up!", "error");
                 completeCbtExam();
             }
         }, 1000);
@@ -844,7 +916,7 @@
         document.getElementById("nextStepBtn").disabled = true;
         document.getElementById("skipBtn").disabled = true; // NEW
         document.getElementById("quizIndicator").style.width = "100%";
-        document.getElementById("targetQuestionText").innerText = "Compilation complete! Saving performance analytics to database...";
+        document.getElementById("targetQuestionText").innerText = "Test complete! Saving results...";
         document.getElementById("targetOptionsBox").innerHTML = "";
 
         const finalScore = state.score;
@@ -853,9 +925,9 @@
 
         document.getElementById("cbtEvaluationText").innerHTML = `
             <div style="text-align: center; padding: 10px;">
-                <h4 style="color:#00f2fe; margin-bottom:10px;">Scholastic Report Card</h4>
-                <p>Accuracy Grade: <strong style='color:#39ff14; font-size:1.5rem;'>${percentage}%</strong></p>
-                <p style="margin-top:5px; color:#94a3b8;">Score: ${finalScore}/${totalQs} correct metrics</p>
+                <h4 style="color:#00f2fe; margin-bottom:10px;">Test Results</h4>
+                <p>Accuracy: <strong style='color:#39ff14; font-size:1.5rem;'>${percentage}%</strong></p>
+                <p style="margin-top:5px; color:#94a3b8;">Score: ${finalScore}/${totalQs} correct</p>
             </div>
         `;
 
@@ -867,13 +939,13 @@
         const coinsGained = Math.floor(finalScore * 1.5);
         addRewards(xpGained, coinsGained);
         
-        showToast(`Scholastic gains added! +${xpGained} XP, +${coinsGained} Coins.`, 'success');
+        showToast(`Earned +${xpGained} XP, +${coinsGained} Coins.`, 'success');
 
         setTimeout(returnToMenu, 5000);
     };
 
     const saveCbtPerformanceMetric = (score, total, percentage) => {
-        const finalUser = state.username || "Scholar Node";
+        const finalUser = state.username || "Student";
         const currentUser = auth.currentUser;
         
         // Always cache locally first (for offline support)
@@ -905,39 +977,6 @@
         });
     };
 
-    // ================= TEXT-TO-SPEECH (TTS) =================
-    let currentSpeech = null;
-    window.readQuestionAloud = () => {
-        if (!('speechSynthesis' in window)) {
-            showToast("TTS not supported in this browser environment.", "warning");
-            return;
-        }
-
-        if (window.speechSynthesis.speaking) {
-            window.speechSynthesis.cancel();
-            return;
-        }
-
-        const qText = document.getElementById('targetQuestionText').innerText;
-        const optsText = Array.from(document.querySelectorAll('.opt-row'))
-            .map((btn, idx) => `Option ${idx + 1}: ${btn.innerText}`)
-            .join('. ');
-
-        const utterance = new SpeechSynthesisUtterance(`${qText}. Options are: ${optsText}`);
-        utterance.rate = 0.95; // slightly slower for educational comprehension
-        currentSpeech = utterance;
-        
-        window.speechSynthesis.speak(utterance);
-        showToast("Reading question content aloud.", "info");
-    };
-
-    // Stop speaking when routing out
-    const stopReadingAloud = () => {
-        if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
-            window.speechSynthesis.cancel();
-        }
-    };
-
     // ================= BOOKMARK QUESTIONS =================
     window.bookmarkCurrentQuestion = () => {
         if (state.quizSequence.length === 0) return;
@@ -948,7 +987,7 @@
         // Prevent duplicates
         const exists = bookmarks.some(b => b.q === currentQ.q);
         if (exists) {
-            showToast("This educational metric is already bookmarked.", "info");
+            showToast("This question is already bookmarked.", "info");
             return;
         }
 
@@ -961,7 +1000,7 @@
         });
 
         localStorage.setItem('giddys_bookmarks', JSON.stringify(bookmarks));
-        showToast("Concept bookmarked in your study manual.", "success");
+        showToast("Question bookmarked.", "success");
         renderBookmarksList();
     };
 
@@ -971,15 +1010,15 @@
 
         const bookmarks = JSON.parse(localStorage.getItem('giddys_bookmarks') || '[]');
         if (bookmarks.length === 0) {
-            container.innerHTML = `<p style="color: #94a3b8; text-align:center;">No bookmarked study concepts yet.</p>`;
+            container.innerHTML = `<p style="color: #94a3b8; text-align:center;">No bookmarked study questions yet.</p>`;
             return;
         }
 
         container.innerHTML = bookmarks.map((b, idx) => `
             <div class="note-block">
-                <span class="subject-tag">${escapeHtml(b.subject).toUpperCase()} CONCEPT</span>
+                <span class="subject-tag">${escapeHtml(b.subject).toUpperCase()} QUESTION</span>
                 <h4 style="color:#00f2fe; margin-top:8px; margin-bottom:8px;">${escapeHtml(b.q)}</h4>
-                <p style="color:#94a3b8; font-size:0.85rem;">Answer Standard: <strong>${escapeHtml(getAnswer(b))}</strong></p>
+                <p style="color:#94a3b8; font-size:0.85rem;">Correct Answer: <strong>${escapeHtml(getAnswer(b))}</strong></p>
                 <p style="color:#cbd5e1; font-size:0.85rem; margin-top:5px;">Explanation: ${escapeHtml(b.explanation)}</p>
                 <button class="remove-btn" onclick="window.removeBookmark(${idx})">
                     <i class="fa-solid fa-trash-can"></i> Remove
@@ -992,7 +1031,7 @@
         const bookmarks = JSON.parse(localStorage.getItem('giddys_bookmarks') || '[]');
         bookmarks.splice(idx, 1);
         localStorage.setItem('giddys_bookmarks', JSON.stringify(bookmarks));
-        showToast("Concept removed from bookmarks.", "info");
+        showToast("Bookmark removed.", "info");
         renderBookmarksList();
     };
 
@@ -1052,16 +1091,16 @@
     const renderLeaderboardRows = (data, isOfflineMode) => {
         const box = document.getElementById("cloudLeaderboardBox");
         if (data.length === 0) {
-            box.innerHTML = "<div style='color:#94a3b8; text-align:center;'>No academic scores recorded. Take a CBT to list first!</div>";
+            box.innerHTML = "<div style='color:#94a3b8; text-align:center;'>No scores recorded yet. Take a practice test to get on the leaderboard!</div>";
             return;
         }
 
-        let blueprint = isOfflineMode ? `<div style="text-align:center; color:#ffd700; font-size:0.8rem; margin-bottom:12px;"><i class="fa-solid fa-cloud-slash"></i> Offline Mode: Displaying Local Academic Database</div>` : '';
+        let blueprint = isOfflineMode ? `<div style="text-align:center; color:#ffd700; font-size:0.8rem; margin-bottom:12px;"><i class="fa-solid fa-cloud-slash"></i> Offline Mode: Displaying Saved Scores</div>` : '';
         let lineRank = 1;
         
         data.forEach(row => {
-            row.username = escapeHtml(row.username || 'Scholar Node');
-            let badgeSymbol = `🎖️ Rank ${lineRank}`;
+            row.username = escapeHtml(row.username || 'Student');
+            let badgeSymbol = `🏅 Rank ${lineRank}`;
             let borderHighlight = "rgba(0, 242, 254, 0.1)";
             if(lineRank === 1) { badgeSymbol = "🥇 Rank 1"; borderHighlight = "rgba(255, 215, 0, 0.3)"; }
             if(lineRank === 2) { badgeSymbol = "🥈 Rank 2"; borderHighlight = "rgba(192, 192, 192, 0.3)"; }
@@ -1069,7 +1108,7 @@
 
             blueprint += `
             <div class="leaderboard-entry" style="border: 1px solid ${borderHighlight};">
-                <div>${badgeSymbol} &nbsp; <span style="color:#00f2fe; font-weight:700;">${row.username || 'Scholar Node'}</span></div>
+                <div>${badgeSymbol} — <span style="color:#00f2fe; font-weight:700;">${row.username || 'Student'}</span></div>
                 <div style="font-weight:900; color:#39ff14;">${row.percentage || Math.round((row.score/row.total)*100)}%</div>
             </div>`;
             lineRank++;
@@ -1097,7 +1136,7 @@
         if (document.fullscreenElement) {
             btn.innerHTML = '<i class="fa-solid fa-compress"></i> Window Mode';
         } else {
-            btn.innerHTML = '<i class="fa-solid fa-expand"></i> Full Screen Exam';
+            btn.innerHTML = '<i class="fa-solid fa-expand"></i> Full Screen';
         }
     });
 
@@ -1123,6 +1162,11 @@
         // Flag Question: Key 'f' or 'F'
         if (e.key === 'f' || e.key === 'F') {
             window.toggleFlagQuestion();
+        }
+
+        // Skip Question: Key 's' or 'S'
+        if (e.key === 's' || e.key === 'S') {
+            window.skipQuestionStep();
         }
 
         // Next Question: Enter Key
@@ -1156,7 +1200,7 @@
         updateOnlineStatus();
 
         // Password strength live evaluator listener
-        const passInput = document.getElementById('password');
+        const passInput = document.getElementById('signupPassword');
         if (passInput) {
             passInput.addEventListener('input', (e) => evaluatePasswordStrength(e.target.value));
         }
@@ -1164,15 +1208,6 @@
         // Initialize UI lists
         renderBookmarksList();
         checkBadges();
-
-        // Setup TTS cleanups during page switches
-        const observer = new MutationObserver(() => {
-            const quizLayer = document.getElementById('activeQuizLayer');
-            if (quizLayer.style.display === 'none') {
-                stopReadingAloud();
-            }
-        });
-        observer.observe(document.querySelector('.phone-container'), { attributes: true, subtree: true });
     });
 
 })();
