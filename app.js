@@ -606,7 +606,7 @@
         const skeletons = Array(4).fill(0).map(() => `<div class="skeleton" style="height: 52px; border-radius: 16px; margin-bottom: 14px;"></div>`).join('');
         document.getElementById("targetOptionsBox").innerHTML = skeletons;
 
-        const BIN_ID = "6a412399f5f4af5e293d32e1"; 
+        const BIN_ID = "6a5231e2da38895dfe4f1fd1"; 
 
         // This bin must be configured for public read access. Never place a JSONBin master key in this app.
         fetchWithTimeout(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`)
