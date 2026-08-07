@@ -59,6 +59,19 @@
                 options: ["331 m/s", "343 m/s", "1500 m/s", "300,000 km/s"],
                 answer: "331 m/s",
                 explanation: "Sound travels at approximately 331 m/s in dry air at 0°C."
+            },
+            // Additional physics questions
+            {
+                q: "What is the formula for kinetic energy?",
+                options: ["0.5 * m * v^2", "m * v", "m * g * h", "p * v"],
+                answer: "0.5 * m * v^2",
+                explanation: "Kinetic energy is defined as ½ mv²."
+            },
+            {
+                q: "Which law states that the total current entering a junction equals the total current leaving?",
+                options: ["Ohm's Law", "Kirchhoff's Current Law", "Faraday's Law", "Newton's Third Law"],
+                answer: "Kirchhoff's Current Law",
+                explanation: "KCL describes conservation of charge at a node."
             }
         ],
         chemistry: [
@@ -73,6 +86,19 @@
                 options: ["Carbon", "Oxygen", "Nitrogen", "Boron"],
                 answer: "Carbon",
                 explanation: "Carbon is the sixth element in the periodic table with 6 protons."
+            },
+            // Additional chemistry questions
+            {
+                q: "What is the pH of a neutral solution at 25°C?",
+                options: ["0", "7", "14", "1"],
+                answer: "7",
+                explanation: "Neutral water has a pH of 7 at 25°C."
+            },
+            {
+                q: "Which gas is most commonly used as a refrigerant in modern AC systems?",
+                options: ["Freon-12", "R-410A", "CO2", "Ammonia"],
+                answer: "R-410A",
+                explanation: "R-410A is a common replacement for older chlorofluorocarbon refrigerants."
             }
         ],
         mathematics: [
@@ -87,6 +113,19 @@
                 options: ["720 degrees", "540 degrees", "360 degrees", "180 degrees"],
                 answer: "720 degrees",
                 explanation: "Sum of angles = (n - 2) * 180 = (6 - 2) * 180 = 720 degrees."
+            },
+            // Additional math questions
+            {
+                q: "What is the integral of 2x dx?",
+                options: ["x^2 + C", "2x + C", "x^2/2 + C", "2x^2 + C"],
+                answer: "x^2 + C",
+                explanation: "∫2x dx = x^2 + C."
+            },
+            {
+                q: "If a triangle has sides 3, 4, 5, what is its area?",
+                options: ["6", "7", "12", "24"],
+                answer: "6",
+                explanation: "It is a right triangle: (3*4)/2 = 6."
             }
         ]
     };
